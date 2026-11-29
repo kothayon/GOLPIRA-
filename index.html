@@ -755,18 +755,9 @@ async function submitImportRequest(){
     }
     }
     }
-
-  if(sourceUrl){
-    try{
-      new URL(sourceUrl);
-    }catch(e){
-      alert("সঠিক ওয়েবসাইট URL দিন।");
-      return;
-    }
-  }
-
   const button = document.querySelector(
-    'button[onclick="submitImportRequest()"]'
+  'button[onclick="submitImportRequest()"]'
+);
   );
 
   button.disabled = true;
