@@ -1487,6 +1487,121 @@ async function renderProfile(){
     return;
   }
 
+let golpiraCurrentChapters = [];
+let golpiraCurrentIndex = 0;
+
+function golpiraEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[ch]));
+}
+
+async function openGolpiraReader(novelId) {
+  const reader = document.getElementById("golpiraReader");
+  const body = document.getElementById("golpiraReaderBody");
+
+  reader.style.display = "block";
+  document.body.style.overflow = "hidden";
+  body.textContent = "গল্প লোড হচ্ছে...";
+
+  try {
+    const { data: novel, error: novelError } =
+      await supabaseClient
+        .from("novels")
+        .select("id,title,author_id,description,cover_url,genre,status")
+        .eq("id", novelId)
+        .eq("status", "published")
+        .single();
+
+    if (novelError) throw novelError;
+
+    const { data: chapters, error: chapterError } =
+      await supabaseClient
+        .from("chapters")
+        .select("id,chapter_number,title,content,status")
+        .eq("novel_id", novelId)
+        .eq("status", "published")
+        .order("chapter_number", { ascending: true });
+
+    if (chapterError) throw chapterError;
+
+    golpiraCurrentChapters = chapters || [];
+    golpiraCurrentIndex = 0;
+
+    body.innerHTML = `
+      <div style="text-align:center">
+        ${novel.cover_url ? `
+          <img class="reader-cover"
+            src="${golpiraEscape(novel.cover_url)}"
+            alt="${golpiraEscape(novel.title)}">
+        ` : ""}
+        <h2>${golpiraEscape(novel.title)}</h2>
+        <p>${golpiraEscape(novel.description || "")}</p>
+      </div>
+
+      <h3>গল্পের পর্বসমূহ</h3>
+      <div class="reader-chapters" id="golpiraChapterList">
+        ${golpiraCurrentChapters.length
+          ? golpiraCurrentChapters.map((ch, i) => `
+            <button onclick="showGolpiraChapter(${i})">
+              পর্ব ${golpiraEscape(ch.chapter_number)}
+              — ${golpiraEscape(ch.title || "")}
+            </button>
+          `).join("")
+          : "<p>এই গল্পের কোনো প্রকাশিত অধ্যায় এখনো নেই।</p>"
+        }
+      </div>
+
+      <div id="golpiraChapterContent"></div>
+    `;
+
+    if (golpiraCurrentChapters.length) {
+      showGolpiraChapter(0);
+    }
+
+  } catch (error) {
+    console.error("Reader Error:", error);
+    body.textContent =
+      "গল্প লোড করা যায়নি: " + (error.message || "Unknown error");
+  }
+}
+
+function showGolpiraChapter(index) {
+  if (index < 0 || index >= golpiraCurrentChapters.length) return;
+
+  golpiraCurrentIndex = index;
+  const chapter = golpiraCurrentChapters[index];
+  const content = document.getElementById("golpiraChapterContent");
+
+  content.innerHTML = `
+    <hr>
+    <h2>${golpiraEscape(chapter.title || "পর্ব " + chapter.chapter_number)}</h2>
+    <div class="reader-content"></div>
+    <div class="reader-nav">
+      <button onclick="showGolpiraChapter(${index - 1})"
+        ${index === 0 ? "disabled" : ""}>আগের পর্ব</button>
+      <button onclick="showGolpiraChapter(${index + 1})"
+        ${index === golpiraCurrentChapters.length - 1 ? "disabled" : ""}>
+        পরের পর্ব
+      </button>
+    </div>
+  `;
+
+  content.querySelector(".reader-content").textContent =
+    chapter.content || "এই অধ্যায়ের লেখা পাওয়া যায়নি।";
+
+  content.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function closeGolpiraReader() {
+  document.getElementById("golpiraReader").style.display = "none";
+  document.body.style.overflow = "";
+}
+  
   logoutBtn?.classList.remove("hidden");
   const name = currentUser.user_metadata?.display_name || "GOLPIRA লেখক";
   const role = currentProfile?.role || "writer";
