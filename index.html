@@ -1521,5 +1521,82 @@ document.addEventListener("DOMContentLoaded", async () => {
   await restoreSession();
 });
 </script>
+  
+<style>
+#golpiraReader {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  background:#fffdf9;
+  overflow-y:auto;
+  color:#24213a;
+}
+#golpiraReader .reader-header {
+  position:sticky;
+  top:0;
+  background:#17152b;
+  color:#fff;
+  padding:14px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+#golpiraReader .reader-body {
+  max-width:760px;
+  margin:auto;
+  padding:18px;
+}
+#golpiraReader .reader-cover {
+  width:125px;
+  height:170px;
+  object-fit:cover;
+  border-radius:10px;
+}
+#golpiraReader .reader-chapters button {
+  display:block;
+  width:100%;
+  text-align:left;
+  padding:13px;
+  margin:7px 0;
+  border:1px solid #e5e1ec;
+  border-radius:9px;
+  background:#f7f5fa;
+  color:#24213a;
+}
+#golpiraReader .reader-content {
+  font-size:18px;
+  line-height:2;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  margin-top:20px;
+}
+#golpiraReader .reader-nav {
+  display:flex;
+  gap:10px;
+  margin:25px 0;
+}
+#golpiraReader .reader-nav button {
+  flex:1;
+  padding:13px;
+  border:0;
+  border-radius:9px;
+  background:#17152b;
+  color:white;
+}
+</style>
+
+<div id="golpiraReader">
+  <div class="reader-header">
+    <strong>GOLPIRA — গল্প পাঠ</strong>
+    <button onclick="closeGolpiraReader()"
+      style="background:#fff;color:#17152b;border:0;padding:9px 15px;border-radius:8px">
+      বন্ধ করুন ✕
+    </button>
+  </div>
+  <div class="reader-body" id="golpiraReaderBody">
+    গল্প লোড হচ্ছে...
+  </div>
+</div>
 </body>
 </html>
