@@ -365,7 +365,18 @@ let currentProfile = null;
 let currentNovel = null;
 let viewingAuthorId = null;
   function byId(id){ return document.getElementById(id); }
+async function increaseViewCount(storyId) {
+  if (!storyId || !supabaseClient) return;
 
+  const { error } = await supabaseClient.rpc(
+    'increment_story_view',
+    { story_id: storyId }
+  );
+
+  if (error) {
+    console.error("Error increasing view:", error);
+  }
+}
 function showNotice(id, message, type=""){
   const el = byId(id);
   if(!el) return;
