@@ -105,10 +105,80 @@ label{display:block;font-weight:600;font-size:14px}
  .panel{padding:24px;margin:20px}
 }
 @media(max-width:380px){.book-grid{gap:9px}.book-cover{height:160px}.brand-name{font-size:22px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}}
+
+/* ===== GOLPIRA mobile redesign inspired by the supplied reference ===== */
+:root{
+ --ink:#25232b;--navy:#29252d;--navy2:#40313b;--purple:#e91e63;--gold:#f7a8c4;
+ --paper:#f4f4f5;--white:#fff;--muted:#85818a;--line:#eee2e8;--soft:#fff0f5;
+ --shadow:0 2px 9px rgba(45,20,32,.07)
+}
+body{background:#f3f3f4;color:var(--ink);padding-bottom:78px}
+.topbar{background:rgba(255,255,255,.97);color:#29252d;padding:11px 14px;border-bottom:1px solid #e9e7e9;box-shadow:0 2px 8px #00000008}
+.top-inner{max-width:1120px;gap:10px}
+.brand-mark{width:43px;height:43px;border-radius:10px;background:#e91e63;color:#fff;font-size:24px}
+.brand-name{font-size:23px;letter-spacing:0;color:#d81b60}
+.brand-tag{display:none}
+.top-actions{gap:5px}
+.icon-btn{width:39px;height:39px;border:0;background:transparent;color:#55515b;border-radius:50%;font-size:21px}
+.icon-btn:active{background:#fff0f5}
+.hero{display:none}
+.search-wrap{padding:12px 14px 3px}
+.search{border:1px solid #eee5e9;border-radius:25px;padding:10px 15px;background:#fff}
+.section{padding:18px 14px 22px}
+.section-head{margin-bottom:13px}
+.section-title{font-size:21px;font-weight:600;gap:8px}
+.section-title:before{width:0;height:0;background:none}
+.see-more{color:#d81b60;font-size:14px;font-weight:500}
+.feature-row{gap:12px;padding:2px 1px 10px}
+.feature{min-width:145px;max-width:180px;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;background:#fff;color:#25232b;border:1px solid #eee5e9;border-radius:15px;overflow:hidden;box-shadow:var(--shadow)}
+.feature .cover{width:100%;height:205px;border:0;border-radius:0;background:#f7f5f6;color:#d81b60}
+.feature>div:last-child{padding:8px 9px 11px;text-align:center}
+.feature h3{font-size:15px;line-height:1.35;margin:0 0 3px}
+.feature p{font-size:12px;color:#777;margin:0}
+.feature .btn{display:none}
+.book-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 10px}
+.book-card{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:center;overflow:hidden}
+.book-cover{height:auto;aspect-ratio: .70;border-radius:13px;background:#f7f5f6;color:#d81b60;box-shadow:0 2px 5px #00000012;overflow:hidden;font-size:25px}
+.book-cover img{width:100%;height:100%;object-fit:cover}
+.book-card h3{font-size:14px;line-height:1.35;margin:7px 1px 2px;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:38px}
+.book-author{font-size:12px;color:#777;margin:0 1px}
+.book-meta{font-size:11px;color:#777;margin:3px 1px 0;white-space:normal}
+.chips{gap:8px;padding-bottom:3px}
+.chip{border:1px solid #f0dce5;border-radius:22px;padding:6px 12px;background:#fff;font-size:13px}
+.chip.active{background:#e91e63;color:#fff;border-color:#e91e63}
+.panel{margin:14px;background:#fff;border:1px solid #f0e4e9;border-radius:17px;padding:17px;box-shadow:var(--shadow)}
+.panel h2{font-size:22px}
+.field{border:1px solid #e9e3e6;border-radius:10px;background:#fff}
+.btn{background:#e91e63;color:#fff;border-radius:24px}
+.btn.dark{background:#d81b60;color:#fff}
+.btn.light{background:#fff0f5;color:#c2185b}
+.tab.active{background:#e91e63;color:#fff;border-color:#e91e63}
+.notice{background:#fff0f5;color:#ad1457}
+.notice.success{background:#eef8ef;color:#27623b}
+.bottom-nav{grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #eee7eb;padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -2px 8px #00000005}
+.nav-item{font-size:11px;color:#85818a;border-radius:9px;padding:4px 2px}
+.nav-item span:first-child{font-size:21px}
+.nav-item.active{background:transparent;color:#d81b60}
+.nav-item.active span:first-child{color:#d81b60}
+.footer{background:#dff5f9;color:#36343a;text-align:left;padding:28px 18px;margin-top:22px;font-size:14px}
+.footer strong{display:inline-block;color:#222;font-size:26px;margin-bottom:9px}
+.empty{border:1px dashed #eadde3;background:#fff;border-radius:14px}
+.chapter-row{background:#fff;border-bottom:1px solid #f1e8ec}
+@media(min-width:650px){
+ .hero{display:block;background:linear-gradient(110deg,#ed1764,#d72be2);margin:20px;border-radius:20px}
+ .section{padding:22px 20px}
+ .book-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+ .book-cover{height:auto;aspect-ratio:.72}
+ .feature{min-width:175px;max-width:210px}
+ .feature .cover{height:230px}
+ .panel{padding:24px;margin:20px}
+}
+@media(max-width:380px){.book-grid{gap:12px 8px}.book-card h3{font-size:13px}.feature{min-width:138px}.feature .cover{height:185px}}
+
 </style>
 </head>
 <body>
-<header class="topbar">
+  <header class="topbar">
  <div class="top-inner">
   <div class="brand"><div class="brand-mark">গ</div><div><div class="brand-name">GOLPIRA</div><div class="brand-tag">একটি গল্প, হাজারো অনুভূতি</div></div></div>
   <div class="top-actions">
@@ -126,7 +196,7 @@ label{display:block;font-weight:600;font-size:14px}
  </div>
  <div class="search-wrap"><input id="searchInput" class="search" type="search" placeholder="উপন্যাস বা লেখকের নাম খুঁজুন..." oninput="renderBooks()"></div>
  <section class="section">
-  <div class="section-head"><h2 class="section-title">নির্বাচিত উপন্যাস</h2></div>
+  <div class="section-head"><h2 class="section-title">আজকের আপডেট</h2></div>
   <div id="featuredBooks" class="feature-row"><div class="empty">উপন্যাস লোড হচ্ছে...</div></div>
  </section>
  <section class="section">
@@ -143,11 +213,11 @@ label{display:block;font-weight:600;font-size:14px}
   </div>
  </section>
  <section class="section" id="latestSection">
-  <div class="section-head"><h2 class="section-title">আজকের নতুন উপন্যাস</h2><button class="see-more" onclick="showPage('books')">সব দেখুন →</button></div>
+  <div class="section-head"><h2 class="section-title">নতুন গল্প</h2><button class="see-more" onclick="showPage('books')">সব দেখুন →</button></div>
   <div id="latestBooks" class="book-grid"><div class="empty">লোড হচ্ছে...</div></div>
  </section>
  <section class="section">
-  <div class="section-head"><h2 class="section-title">জনপ্রিয় উপন্যাস</h2><button class="see-more" onclick="showPage('books')">See More →</button></div>
+  <div class="section-head"><h2 class="section-title">জনপ্রিয় গল্প</h2><button class="see-more" onclick="showPage('books')">সব দেখুন ›</button></div>
   <div id="popularBooks" class="book-grid"><div class="empty">লোড হচ্ছে...</div></div>
  </section>
 </section>
@@ -187,8 +257,7 @@ label{display:block;font-weight:600;font-size:14px}
    <button class="btn dark" style="width:100%" onclick="updatePassword()">পাসওয়ার্ড পরিবর্তন করুন</button>
   </div>
   <div id="authMessage" class="notice hidden" role="status"></div>
-  </div>
-  <div id="writerDashboard" class="panel hidden">
+     <div id="writerDashboard" class="panel hidden">
   <h2>Writer Dashboard</h2><p id="writerName">স্বাগতম!</p>
   <div class="dashboard-actions">
    <button class="btn" onclick="openNovelForm()">＋ নতুন উপন্যাস</button>
@@ -343,13 +412,13 @@ label{display:block;font-weight:600;font-size:14px}
 <footer class="footer"><strong>GOLPIRA</strong><br>একটি গল্প, হাজারো অনুভূতি।<br>© 2026 GOLPIRA. All Rights Reserved.<br>Owned and managed by Arham Ahmed Nil.</footer>
 
 <nav class="bottom-nav">
- <button class="nav-item active" id="navHome" onclick="showPage('home')"><span>⌂</span><span>Home</span></button>
- <button class="nav-item" id="navBooks" onclick="showPage('books')"><span>▤</span><span>উপন্যাস</span></button>
+ <button class="nav-item active" id="navHome" onclick="showPage('home')"><span>⌂</span><span>হোম</span></button>
+ <button class="nav-item" id="navBooks" onclick="showPage('books')"><span>▤</span><span>সব গল্প</span></button>
  <button class="nav-item" id="navWriter" onclick="showPage('writer')"><span>✍</span><span>লেখক</span></button>
  <button class="nav-item" id="navProfile" onclick="viewingAuthorId=null;showPage('profile')"><span>♙</span><span>প্রোফাইল</span></button>
-</nav>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</nav>               
+</div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
 
@@ -447,8 +516,7 @@ function safeImage(url, title){
 function coverMarkup(novel, cls="book-cover"){
   return '<div class="' + cls + '">' + safeImage(novel.cover_url, novel.title) + '</div>';
 }
-
-function bookCard(novel){
+  function bookCard(novel){
   const author = novel.author_name || "GOLPIRA লেখক";
   return '<article class="book-card">' +
     '<a href="#" onclick="openNovel(\'' + escapeAttr(novel.id) + '\');return false">' + coverMarkup(novel) + '</a>' +
@@ -635,7 +703,7 @@ function readChapter(ch, chapters=[], index=0){
   byId("readerContent").appendChild(box);
   box.scrollIntoView({behavior:"smooth"});
   }
-  async function registerUser(){
+    async function registerUser(){
   if(!supabaseClient){showNotice("authMessage","Supabase সংযোগ হয়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।","error");return;}
   const name = byId("signupName").value.trim();
   const email = byId("signupEmail").value.trim();
@@ -726,6 +794,41 @@ async function ensureProfile(displayName="লেখক"){
 }
 
 async function loginUser(){
+  if(!supabaseClient){showNotice("authMessage","Supabase সংযোগ হয়নি। ইন্টারনেট বা CDN সংযোগ পরীক্ষা করুন।","error");return;}
+  const email = byId("loginEmail").value.trim();
+  const password = byId("loginPassword").value;
+  if(!email || !password){
+    showNotice("authMessage","ইমেল ও পাসওয়ার্ড লিখুন।","error");
+    return;
+  }
+  const btn = byId("loginButton");
+  btn.disabled = true;
+  btn.textContent = "Login হচ্ছে...";
+  try{
+    const {data, error} = await supabaseClient.auth.signInWithPassword({email,password});
+    if(error) throw error;
+    currentUser = data.user;
+    await showDashboard();
+  }catch(err){
+    showNotice("authMessage",friendlyAuthError(err.message),"error");
+  }finally{
+    btn.disabled = false;
+    btn.textContent = "Login করুন";
+  }
+}
+
+async function logoutUser(){
+  if(!supabaseClient) return;
+  await supabaseClient.auth.signOut();
+  currentUser = null;
+  currentProfile = null;
+  byId("writerDashboard").classList.add("hidden");
+  byId("adminDashboard").classList.add("hidden");
+  byId("authPanel").classList.remove("hidden");
+  byId("profileLogoutBtn").classList.add("hidden");
+  showPage("home");
+  }
+  async function loginUser(){
   if(!supabaseClient){showNotice("authMessage","Supabase সংযোগ হয়নি। ইন্টারনেট বা CDN সংযোগ পরীক্ষা করুন।","error");return;}
   const email = byId("loginEmail").value.trim();
   const password = byId("loginPassword").value;
@@ -941,7 +1044,108 @@ async function submitImportRequest(){
     button.textContent = "Admin-এর কাছে জমা দিন";
   }
   }
-  async function startBulkSync(){
+    async function startBulkSync(){
+  const btn = byId("bulkSyncButton");
+  try{
+    let {data:sessionData, error:sessionError} = await supabaseClient.auth.getSession();
+    if(sessionError) throw sessionError;
+
+    let session = sessionData?.session;
+    if(!session?.access_token){
+      const {data:refreshed} = await supabaseClient.auth.refreshSession();
+      session = refreshed?.session;
+    }
+
+    if(!session?.access_token){
+      showNotice("bulkSyncMessage","Admin login session পাওয়া যায়নি। আবার Admin Login করুন।","error");
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Sync চলছে...";
+    showNotice("bulkSyncMessage","সোর্স ওয়েবসাইট থেকে নতুন গল্প সংগ্রহ করা হচ্ছে...");
+
+    const {data, error} = await supabaseClient.functions.invoke("golponir-bulk-sync", {
+      body: {action:"sync_all"},
+      headers: {Authorization: "Bearer " + session.access_token}
+    });
+
+    if(error) throw error;
+
+    showNotice("bulkSyncMessage", data?.message || "Bulk Sync সম্পন্ন হয়েছে।", "success");
+    await loadPendingImports();
+  }catch(error){
+    console.error("Bulk Sync Error:", error);
+    let detail = error?.message || "Bulk Sync ব্যর্থ হয়েছে।";
+    try{
+      if(error?.context && typeof error.context.text === "function"){
+        const responseText = await error.context.text();
+        if(responseText) detail += " | " + responseText;
+      }
+    }catch(_){}
+    showNotice("bulkSyncMessage","Sync Error: " + detail, "error");
+  }finally{
+    if(btn){
+      btn.disabled = false;
+      btn.textContent = "সব Website Sync শুরু করুন";
+    }
+  }
+}
+
+async function loadPendingImports(){
+  const area = byId("pendingImportsList");
+  area.textContent = "Pending গল্প লোড হচ্ছে...";
+
+  const {data, error} = await supabaseClient
+    .from("pending_imports")
+    .select("id,import_type,source_name,source_url,title,author_name,status,created_at,cover_url")
+    .eq("status","pending")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    area.textContent = "লোড করা যায়নি: " + error.message;
+    return;
+  }
+  if(!data?.length){
+    area.textContent = "এখন কোনো Pending গল্প নেই।";
+    return;
+  }
+
+  area.innerHTML = data.map(item => `
+    <div class="novel-row">
+      ${item.cover_url ? `<img src="${escapeHTML(item.cover_url)}" alt="Cover Image" loading="lazy" style="width:130px;height:170px;object-fit:cover;border-radius:10px;margin:8px 0;">` : ""}
+      <h3>${escapeHTML(item.title)}</h3>
+      <p>লেখক: ${escapeHTML(item.author_name || "অজানা")}</p>
+      <p>ধরন: ${escapeHTML(item.import_type)}</p>
+      <p>উৎস: ${escapeHTML(item.source_name || "উল্লেখ নেই")}</p>
+      <p>অবস্থা: Pending</p>
+      <div class="row-actions">
+        <button type="button" class="small-btn" onclick="approvePendingImport('${escapeAttr(item.id)}')">Approve</button>
+        <button type="button" class="small-btn" onclick="rejectPendingImport('${escapeAttr(item.id)}')">Reject</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function approvePendingImport(id){
+  if(!confirm("এই গল্পটি প্রকাশ করতে চান?")) return;
+  const {error} = await supabaseClient.rpc("approve_pending_import", {pending_id:id});
+  if(error){ alert("Approve করা যায়নি: " + error.message); return; }
+  alert("গল্পটি সফলভাবে প্রকাশিত হয়েছে।");
+  await loadPendingImports();
+  await loadPublicNovels();
+}
+
+async function rejectPendingImport(id){
+  if(!confirm("এই Import Request Reject করতে চান?")) return;
+  const {error} = await supabaseClient
+    .from("pending_imports")
+    .update({status:"rejected", reviewed_at:new Date().toISOString(), reviewed_by:currentUser.id})
+    .eq("id",id);
+  if(error){ alert("Reject করা যায়নি: " + error.message); return; }
+  await loadPendingImports();
+  }
+    async function startBulkSync(){
   const btn = byId("bulkSyncButton");
   try{
     let {data:sessionData, error:sessionError} = await supabaseClient.auth.getSession();
@@ -1163,7 +1367,7 @@ async function searchOwnStories(){
 }
 
 function closeNovelForm(){ byId("novelEditor").classList.add("hidden"); }
-  async function saveNovel(){
+    async function saveNovel(){
   const title = byId("novelTitle").value.trim();
   const genre = byId("novelGenre").value.trim();
   const description = byId("novelDescription").value.trim();
@@ -1214,7 +1418,7 @@ function closeNovelForm(){ byId("novelEditor").classList.add("hidden"); }
       const {data:uploadData, error:uploadError} = await supabaseClient.storage
         .from("novel-covers").upload(path, coverFile);
       if(uploadError) throw uploadError;
-      const {data:publicData} = supabaseClient.storage
+      const {data:publicData} = await supabaseClient.storage
         .from("novel-covers").getPublicUrl(uploadData.path);
       finalCoverUrl = publicData.publicUrl;
     }
@@ -1415,9 +1619,8 @@ async function openChapterEditor(novel){
       btn.textContent = "অধ্যায় সেভ করুন";
     }
   };
-}
-
-async function toggleNovelPublish(id, status){
+  }
+  async function toggleNovelPublish(id, status){
   const next = status === "published" ? "draft" : "published";
   if(next === "published"){
     const {data:chapterRows, error:countError} = await supabaseClient
@@ -1612,7 +1815,7 @@ function closeGolpiraReader() {
   document.getElementById("golpiraReader").style.display = "none";
   document.body.style.overflow = "";
 }
-  
+
   logoutBtn?.classList.remove("hidden");
   const name = currentUser.user_metadata?.display_name || "GOLPIRA লেখক";
   const role = currentProfile?.role || "writer";
@@ -1647,7 +1850,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   await restoreSession();
 });
 </script>
-  
+
 <style>
 #golpiraReader {
   display:none;
