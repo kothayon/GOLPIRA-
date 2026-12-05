@@ -592,14 +592,14 @@ async function openNovel(id){
   if(!supabaseClient) return;
   let novel = allNovels.find(n => n.id === id);
 
-  if(!novel){
-    const {data} = await supabaseClient
-      .from("novels")
-      .select("id,title,slug,description,cover_url,genre,status,visibility,views,created_at,published_at,author_id")
-      .eq("id", id)
-      .maybeSingle();
-    novel = data;
-  }
+if(!novel){
+  const {data} = await supabaseClient
+    .from("novels")
+    .select("id,title,slug,description,cover_url,genre,status,visibility,views,created_at,published_at,author_id,is_external,external_story_url,external_source")
+    .eq("id", id)
+    .maybeSingle();
+  novel = data;
+}
   if(!novel){
     alert("উপন্যাসটি খুঁজে পাওয়া যায়নি।");
     return;
