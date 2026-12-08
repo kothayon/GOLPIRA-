@@ -603,14 +603,27 @@ function coverMarkup(novel, cls="book-cover"){
   return '<div class="' + cls + '">' + safeImage(novel.cover_url, novel.title) + '</div>';
 }
 
+
 function bookCard(novel){
   const author = novel.author_name || "GolpoVerse লেখক";
+  const sourceUrl = /^https:\/\//i.test(novel.source_url || "")
+    ? novel.source_url
+    : "";
+
+  const storyLink = sourceUrl
+    ? 'href="' + escapeAttr(sourceUrl) + '" target="_blank" rel="noopener noreferrer"'
+    : 'href="#" onclick="openNovel(\'' + escapeAttr(novel.id) + '\');return false;"';
+
+  const views = Number(novel.content?.views ?? novel.views ?? 0);
+
   return '<article class="book-card">' +
-    '<a href="#" onclick="openNovel(\'' + escapeAttr(novel.id) + '\');return false">' + coverMarkup(novel) + '</a>' +
-    '<h3><a href="#" onclick="openNovel(\'' + escapeAttr(novel.id) + '\');return false">' + escapeHTML(novel.title) + '</a></h3>' +
-    '<div class="book-author"><a href="#" onclick="openAuthorProfile(\'' + escapeAttr(novel.author_id || "") + '\');return false">' + escapeHTML(author) + '</a></div>' +
-    '<div class="book-meta">📚 ' + escapeHTML(novel.genre || "উপন্যাস") + (novel.views ? ' • 👁 ' + Number(novel.views) : '') + '</div></article>';
+    '<a ' + storyLink + '>' + coverMarkup(novel) + '</a>' +
+    '<h3><a ' + storyLink + '>' + escapeHTML(novel.title) + '</a></h3>' +
+    '<div class="book-author">লেখক: ' + escapeHTML(author) + '</div>' +
+    '<div class="book-meta">👁️ ' + views + '</div>' +
+    '</article>';
 }
+
 
 function featureCard(novel){
   return '<article class="feature">' + coverMarkup(novel, "cover") +
