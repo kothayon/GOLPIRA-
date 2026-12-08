@@ -473,7 +473,13 @@ label{display:block;font-weight:600;font-size:13px}
    <button class="btn light" onclick="logoutUser()">Logout</button>
   </div>
   <div id="bulkSyncMessage" class="notice hidden"></div>
-  <div id="pendingImportsList"></div>
+<button class="btn dark"
+onclick="approveAllPendingImports()"
+style="width:100%;margin:15px 0;">
+সব Pending গল্প Approve করুন
+</button>
+
+<div id="pendingImportsList"></div>
    <button class="btn dark" onclick="approveAllPendingImports()" style="width:100%;margin-top:15px;">
   সব Pending গল্প Approve করুন
    </button>
