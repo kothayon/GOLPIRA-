@@ -1174,7 +1174,45 @@ async function submitImportRequest(){
     }
   }
 }
+async function approveAllPendingImports(){
+  if(!confirm("সব Pending গল্প Approve করতে চান?")) return;
 
+  const {data, error} = await supabaseClient
+    .from("pending_imports")
+    .select("id")
+    .eq("status", "pending");
+
+  if(error){
+    alert("তথ্য পাওয়া যায়নি: " + error.message);
+    return;
+  }
+
+  if(!data || !data.length){
+    alert("কোনো Pending গল্প নেই।");
+    return;
+  }
+
+  let success = 0;
+  let failed = 0;
+
+  for(const item of data){
+    const {error} = await supabaseClient.rpc(
+      "approve_pending_import",
+      {pending_id: item.id}
+    );
+
+    if(error) failed++;
+    else success++;
+  }
+
+  await loadPendingImports();
+  await loadPublicNovels();
+
+  alert(
+    "Approve হয়েছে: " + success +
+    "\nব্যর্থ হয়েছে: " + failed
+  );
+}
 async function loadPendingImports(){
   const area = byId("pendingImportsList");
   area.textContent = "Pending গল্প লোড হচ্ছে...";
