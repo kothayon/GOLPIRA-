@@ -901,7 +901,21 @@ async function loginUser(){
     btn.textContent = "Login করুন";
   }
 }
-
+async function googleLogin(){
+  if(!supabaseClient){ showNotice("authMessage", "Supabase সংযোগ হয়নি।", "error"); return; }
+  try{
+    showNotice("authMessage", "Google Login-এ রিডাইরেক্ট করা হচ্ছে...");
+    const {error} = await supabaseClient.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: location.origin + location.pathname
+      }
+    });
+    if(error) throw error;
+  }catch(err){
+    showNotice("authMessage", "Google Login Error: " + err.message, "error");
+  }
+}
 async function logoutUser(){
   if(supabaseClient){
     try{ await supabaseClient.auth.signOut(); }catch(e){ console.error(e); }
