@@ -643,7 +643,7 @@ async function loadPublicNovels(){
   try{
     const {data, error} = await supabaseClient
       .from("novels")
-      .select("id,title,slug,description,cover_url,genre,status,visibility,views,created_at,published_at,author_id")
+.select("id,title,slug,description,cover_url,genre,status,visibility,views,created_at,published_at,author_id,author_name,source_url")
       .eq("status", "published")
       .or("visibility.eq.public,visibility.is.null")
       .order("created_at", {ascending:false})
