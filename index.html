@@ -499,6 +499,35 @@ style="width:100%;margin:15px 0;">
   </div>
  </div>
 </section>
+<section id="contactPage" class="hidden">
+  <div class="panel">
+    <h2>✉ Contact Admin</h2>
+    <p>আপনার মতামত, প্রশ্ন বা সমস্যা আমাদের জানান।</p>
+
+    <label>আপনার মেসেজ</label>
+    <textarea
+      id="contactMessageInput"
+      class="field"
+      rows="5"
+      maxlength="3000"
+      placeholder="এখানে আপনার মেসেজ লিখুন..."
+    ></textarea>
+
+    <button class="btn dark"
+      id="sendContactMessageBtn"
+      onclick="sendContactMessage()">
+      মেসেজ পাঠান
+    </button>
+
+    <div id="contactMessageNotice" class="notice hidden"></div>
+
+    <h3 style="margin-top:25px;">আপনার মেসেজ ও উত্তর</h3>
+    <div id="myContactMessages">
+      <p class="notice">আপনার মেসেজ এখানে দেখা যাবে।</p>
+    </div>
+  </div>
+</section>
+  
 </main>
 
 <footer class="footer">
