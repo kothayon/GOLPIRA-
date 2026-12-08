@@ -317,8 +317,7 @@ label{display:block;font-weight:600;font-size:13px}
    <label for="signupPassword">পাসওয়ার্ড</label><input id="signupPassword" class="field" type="password" autocomplete="new-password" placeholder="কমপক্ষে ৬ অক্ষর">
    <button id="signupButton" class="btn dark" style="width:100%" onclick="registerUser()">Create Account</button>
   </div>
-  <div id="passwordResetForm" class="hidden">
-    <!-- Google Login Option -->
+   <!-- Google Login Option -->
 <div style="margin-top: 15px; text-align: center; border-top: 1px solid var(--line); padding-top: 15px;">
   <p style="color: var(--muted); font-size: 13px; margin-bottom: 10px;">অথবা</p>
   <button type="button" class="btn light" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600;" onclick="googleLogin()">
@@ -331,6 +330,7 @@ label{display:block;font-weight:600;font-size:13px}
     Google দিয়ে Login করুন
   </button>
 </div>
+  <div id="passwordResetForm" class="hidden">
    <h3 style="margin-bottom:10px">নতুন পাসওয়ার্ড সেট করুন</h3>
    <label for="newPassword">নতুন পাসওয়ার্ড</label>
    <input id="newPassword" class="field" type="password" placeholder="নতুন পাসওয়ার্ড" autocomplete="new-password">
