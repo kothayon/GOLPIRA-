@@ -2098,6 +2098,123 @@ document.addEventListener("DOMContentLoaded", async () => {
   await loadPublicNovels();
   await restoreSession();
 });
+  
+// ===== GOLPOVERSE AI CHAT =====
+document.addEventListener("DOMContentLoaded", () => {
+  const box = document.createElement("div");
+
+  box.innerHTML = `
+    <button id="gvAiOpen" style="
+      position:fixed;bottom:20px;right:16px;z-index:9999;
+      background:#6846d9;color:white;border:0;border-radius:30px;
+      padding:13px 20px;font-weight:bold;">
+      ✨ GolpoVerse AI
+    </button>
+
+    <div id="gvAiPanel" style="
+      display:none;position:fixed;bottom:75px;right:12px;
+      width:min(350px,calc(100vw - 24px));height:430px;
+      background:white;color:#222;z-index:9999;
+      border:1px solid #ddd;border-radius:14px;
+      padding:12px;box-shadow:0 4px 20px #0003;">
+
+      <div style="display:flex;justify-content:space-between">
+        <b>✨ GolpoVerse AI</b>
+        <button id="gvAiClose">✕</button>
+      </div>
+
+      <p id="gvAiCredits">Credit লোড হচ্ছে...</p>
+      <div id="gvAiMessages" style="
+        height:290px;overflow:auto;border:1px solid #eee;
+        padding:8px;margin:8px 0;"></div>
+
+      <textarea id="gvAiInput" placeholder="আপনার প্রশ্ন লিখুন..."
+        style="width:100%;height:48px;"></textarea>
+      <button id="gvAiSend" style="
+        width:100%;padding:10px;background:#6846d9;
+        color:white;border:0;border-radius:8px;">
+        Send
+      </button>
+    </div>
+  `;
+
+  document.body.appendChild(box);
+
+  const panel = document.getElementById("gvAiPanel");
+  const messages = document.getElementById("gvAiMessages");
+  const credits = document.getElementById("gvAiCredits");
+
+  document.getElementById("gvAiOpen").onclick = async () => {
+    panel.style.display = "block";
+    await gvAiRefreshCredits();
+  };
+
+  document.getElementById("gvAiClose").onclick = () => {
+    panel.style.display = "none";
+  };
+
+  async function gvAiRefreshCredits() {
+    const { data: sessionData } =
+      await supabaseClient.auth.getSession();
+
+    if (!sessionData.session) {
+      credits.textContent = "AI ব্যবহার করতে Login করুন।";
+      return;
+    }
+
+    const { data: profile } = await supabaseClient
+      .from("profiles").select("role")
+      .eq("id", sessionData.session.user.id).maybeSingle();
+
+    if (profile?.role === "admin") {
+      credits.textContent = "Credit: Unlimited (Admin)";
+      return;
+    }
+
+    const { data: wallet } = await supabaseClient
+      .from("ai_credit_wallets")
+      .select("free_credits,paid_credits")
+      .eq("user_id", sessionData.session.user.id)
+      .maybeSingle();
+
+    credits.textContent = wallet
+      ? `Free: ${wallet.free_credits} | Paid: ${wallet.paid_credits}`
+      : "Credit Wallet পাওয়া যায়নি";
+  }
+
+  document.getElementById("gvAiSend").onclick = async () => {
+    const input = document.getElementById("gvAiInput");
+    const message = input.value.trim();
+    if (!message) return;
+
+    const send = document.getElementById("gvAiSend");
+    send.disabled = true;
+    messages.innerHTML += `<p><b>আপনি:</b> ${golpiraEscape(message)}</p>`;
+    input.value = "";
+
+    try {
+      const { data, error } =
+        await supabaseClient.functions.invoke("golpovers-ai", {
+          body: { message }
+        });
+
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.error || "AI Error");
+
+      messages.innerHTML +=
+        `<p><b>AI:</b> ${golpiraEscape(data.answer)}</p>`;
+      await gvAiRefreshCredits();
+
+    } catch (error) {
+      messages.innerHTML +=
+        `<p style="color:red">সমস্যা: ${golpiraEscape(error.message)}</p>`;
+    }
+
+    messages.scrollTop = messages.scrollHeight;
+    send.disabled = false;
+  };
+});
+
 </script>
 
 <style>
