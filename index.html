@@ -573,6 +573,71 @@ async function increaseViewCount(storyId) {
     console.error("Error increasing view:", error);
   }
 }
+  
+async function sendContactMessage(){
+  if(!currentUser){
+    alert("মেসেজ পাঠাতে আগে Login করুন।");
+    return;
+  }
+
+  const input = byId("contactMessageInput");
+  const button = byId("sendContactMessageBtn");
+  const message = input.value.trim();
+
+  if(!message){
+    alert("আগে মেসেজ লিখুন।");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "পাঠানো হচ্ছে...";
+
+  const {error} = await supabaseClient
+    .from("contact_messages")
+    .insert({
+      sender_id: currentUser.id,
+      sender_name: currentProfile?.name || currentUser.email,
+      message: message
+    });
+
+  button.disabled = false;
+  button.textContent = "মেসেজ পাঠান";
+
+  if(error){
+    showNotice("contactMessageNotice",
+      "মেসেজ পাঠানো যায়নি: " + error.message);
+    return;
+  }
+
+  input.value = "";
+  showNotice("contactMessageNotice","আপনার মেসেজ সফলভাবে পাঠানো হয়েছে।");
+  await loadMyContactMessages();
+}
+
+async function loadMyContactMessages(){
+  if(!currentUser) return;
+
+  const {data,error} = await supabaseClient
+    .from("contact_messages")
+    .select("*")
+    .eq("sender_id",currentUser.id)
+    .order("created_at",{ascending:false});
+
+  if(error) return;
+
+  byId("myContactMessages").innerHTML = (data || []).map(m => `
+    <div class="panel" style="margin-top:12px;">
+      <p>${escapeHTML(m.message)}</p>
+      <small>${new Date(m.created_at).toLocaleString()}</small>
+      ${m.admin_reply ? `
+        <hr>
+        <strong>Admin Reply</strong>
+        <p>${escapeHTML(m.admin_reply)}</p>
+      ` : `<p>উত্তরের অপেক্ষায়...</p>`}
+    </div>
+  `).join("") || "<p>এখনও কোনো মেসেজ পাঠানো হয়নি।</p>";
+}
+  
 function showNotice(id, message, type=""){
   const el = byId(id);
   if(!el) return;
