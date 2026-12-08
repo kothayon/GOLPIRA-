@@ -764,6 +764,11 @@ function showPage(page){
 
   if(page === "books") renderAllBooks();
   if(page === "profile") renderProfile();
+  if(page === "profile" && currentProfile?.role === "admin"){
+  const dashboard = byId("adminDashboard");
+  const profile = byId("profilePage");
+  if(dashboard && profile) profile.appendChild(dashboard);
+  }
   if(page === "contact" && currentUser) loadMyContactMessages();
 }
   
