@@ -558,20 +558,32 @@ function hideNotice(id){
 }
 
 function showPage(page){
-  const ids = {home:"homePage", books:"booksPage", reader:"readerPage", writer:"writerPage", profile:"profilePage"};
+  const ids = {
+    home:"homePage",
+    books:"booksPage",
+    reader:"readerPage",
+    writer:"writerPage",
+    profile:"profilePage",
+    contact:"contactPage"
+  };
+
   Object.entries(ids).forEach(([key,id]) => {
     const node = byId(id);
     if(node) node.classList.toggle("hidden", key !== page);
   });
+
   ["Home","Books","Writer","Profile"].forEach(n => {
-    const key = n.toLowerCase(), el = byId("nav" + n);
+    const key = n.toLowerCase();
+    const el = byId("nav" + n);
     if(el) el.classList.toggle("active", key === page);
   });
+
   window.scrollTo({top:0, behavior:"smooth"});
+
   if(page === "books") renderAllBooks();
   if(page === "profile") renderProfile();
 }
-
+  
 function focusSearch(){
   showPage("home");
   setTimeout(() => byId("searchInput")?.focus(), 100);
