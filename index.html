@@ -2293,5 +2293,14 @@ document.addEventListener("DOMContentLoaded", () => {
     গল্প লোড হচ্ছে...
   </div>
 </div>
+  <script>
+// ✅ GolpoVerse AI FIX
+window.golpiraEscape = function(value){
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  }[ch]));
+};
+  </script>
 </body>
 </html>
