@@ -652,6 +652,80 @@ async function loadMyContactMessages(){
   `).join("") || "<p>এখনও কোনো মেসেজ পাঠানো হয়নি।</p>";
 }
   
+async function loadAdminMessages(){
+  if(!currentUser || currentProfile?.role !== "admin"){
+    alert("শুধু Admin Inbox দেখতে পারবেন।");
+    return;
+  }
+
+  const box = byId("adminContactInbox");
+  box.textContent = "মেসেজ লোড হচ্ছে...";
+
+  const {data,error} = await supabaseClient
+    .from("contact_messages")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    box.textContent = "সমস্যা: " + error.message;
+    return;
+  }
+
+  if(!data.length){
+    box.textContent = "এখনও কোনো মেসেজ আসেনি।";
+    return;
+  }
+
+  box.innerHTML = data.map(m => `
+    <div class="panel" style="margin:12px 0;">
+      <strong>${escapeHTML(m.sender_name || "পাঠক")}</strong>
+      <p>${escapeHTML(m.message)}</p>
+      <small>${new Date(m.created_at).toLocaleString()}</small>
+
+      <textarea class="field"
+        id="reply_${m.id}"
+        placeholder="উত্তর লিখুন...">${escapeHTML(m.admin_reply || "")}</textarea>
+
+      <button class="btn dark"
+        onclick="replyContactMessage('${m.id}')">
+        উত্তর পাঠান
+      </button>
+    </div>
+  `).join("");
+}
+
+async function replyContactMessage(id){
+  if(!currentUser || currentProfile?.role !== "admin"){
+    alert("শুধু Admin উত্তর দিতে পারবেন।");
+    return;
+  }
+
+  const input = byId("reply_" + id);
+  const reply = input.value.trim();
+
+  if(!reply){
+    alert("উত্তর লিখুন।");
+    return;
+  }
+
+  const {error} = await supabaseClient
+    .from("contact_messages")
+    .update({
+      admin_reply: reply,
+      status: "replied",
+      replied_at: new Date().toISOString()
+    })
+    .eq("id",id);
+
+  if(error){
+    alert("উত্তর পাঠানো যায়নি: " + error.message);
+    return;
+  }
+
+  alert("উত্তর সফলভাবে পাঠানো হয়েছে।");
+  await loadAdminMessages();
+}
+  
 function showNotice(id, message, type=""){
   const el = byId(id);
   if(!el) return;
