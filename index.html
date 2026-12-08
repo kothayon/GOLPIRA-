@@ -672,16 +672,37 @@ async function loadPublicNovels(){
     byId("popularBooks").innerHTML = msg;
   }
 }
-
 function filteredNovels(query=""){
-  const q = query.trim().toLocaleLowerCase();
+  const q = query.trim().toLowerCase();
+
+  const categoryMap = {
+    "উপন্যাস": [],
+    "প্রেম": ["প্রেম", "রোমান্টিক", "romantic", "love"],
+    "বিরহ": ["বিরহ", "বেদনা", "sad", "tragedy"],
+    "রহস্য": ["রহস্য", "থ্রিলার", "mystery", "thriller"]
+  };
+
   return allNovels.filter(n => {
-    const matchCategory = activeCategory === "সব" || (n.genre || "").toLocaleLowerCase().includes(activeCategory.toLocaleLowerCase());
-    const matchText = !q || [n.title, n.genre, n.description, n.author_name].join(" ").toLocaleLowerCase().includes(q);
+    const genre = (n.genre || "").toLowerCase();
+
+    const category = (activeCategory || "")
+      .replace(/[📚❤️💔🕵️]/g, "")
+      .trim();
+
+    const matchCategory =
+      !category ||
+      category === "সব" ||
+      category === "উপন্যাস" ||
+      (categoryMap[category] || [category])
+        .some(word => genre.includes(word.toLowerCase()));
+
+    const matchText = !q ||
+      [n.title, n.genre, n.description, n.author_name]
+      .join(" ").toLowerCase().includes(q);
+
     return matchCategory && matchText;
   });
 }
-
 function renderBooks(){
   const query = byId("searchInput")?.value || "";
   const list = filteredNovels(query);
