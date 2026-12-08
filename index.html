@@ -764,6 +764,7 @@ function showPage(page){
 
   if(page === "books") renderAllBooks();
   if(page === "profile") renderProfile();
+  if(page === "contact" && currentUser) loadMyContactMessages();
 }
   
 function focusSearch(){
