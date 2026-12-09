@@ -2215,7 +2215,6 @@ try {
   
   if (!data?.success) throw new Error(data?.error || "AI Error");
   
-  // সফলভাবে উত্তর আসলে তবেই এটি রান হবে
   messages.innerHTML += `<p><b>AI:</b> ${golpiraEscape(data.answer)}</p>`;
   await gvAiRefreshCredits();
 
