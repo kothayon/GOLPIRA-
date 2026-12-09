@@ -117,7 +117,8 @@ a{color:inherit;text-decoration:none}
 .notice.error{background:#fdeeef;color:#9b2838}
 .notice.success{background:#eef8ef;color:#27623b}
 .hidden{display:none!important}
-  /* Panels / forms */
+
+/* Panels / forms */
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);margin:20px 0}
 .panel h2{font-size:23px;margin-bottom:12px;letter-spacing:-.3px}
 .field{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);outline:none;margin:5px 0 12px;font-family:inherit}
@@ -198,6 +199,16 @@ label{display:block;font-weight:600;font-size:13px}
   .book-grid{gap:9px}
   .book-cover{height:155px}
 }
+
+/* Golpira Reader Styles */
+#golpiraReader { display:none; position:fixed; inset:0; z-index:99999; background:#fffdf8; overflow-y:auto; color:#182033; }
+#golpiraReader .reader-header { position:sticky; top:0; background:#101629; color:#fff; padding:14px; display:flex; justify-content:space-between; align-items:center; }
+#golpiraReader .reader-body { max-width:760px; margin:auto; padding:18px; }
+#golpiraReader .reader-cover { width:125px; height:170px; object-fit:cover; border-radius:10px; }
+#golpiraReader .reader-chapters button { display:block; width:100%; text-align:left; padding:13px; margin:7px 0; border:1px solid #e7e0d4; border-radius:9px; background:#f6f2e9; color:#182033; }
+#golpiraReader .reader-content { font-size:18px; line-height:2; white-space:pre-wrap; overflow-wrap:anywhere; margin-top:20px; }
+#golpiraReader .reader-nav { display:flex; gap:10px; margin:25px 0; }
+#golpiraReader .reader-nav button { flex:1; padding:13px; border:0; border-radius:9px; background:#101629; color:white; }
 </style>
 </head>
 <body>
@@ -228,9 +239,7 @@ label{display:block;font-weight:600;font-size:13px}
    <button class="navbtn" onclick="focusSearch()" aria-label="খুঁজুন">⌕ খুঁজুন</button>
    <button class="navbtn" onclick="showPage('writer')">✍ লেখক</button>
    <button class="navbtn" onclick="viewingAuthorId=null;showPage('profile')">♙ প্রোফাইল</button>
-    <button class="navbtn" onclick="showPage('contact')">
-  ✉ Contact Admin
-    </button>
+    <button class="navbtn" onclick="showPage('contact')">✉ Contact Admin</button>
   </div>
  </div>
 </header>
@@ -303,6 +312,7 @@ label{display:block;font-weight:600;font-size:13px}
   <div id="readerContent" style="margin-top:16px"></div>
  </div>
 </section>
+
 <section id="writerPage" class="hidden">
  <div id="authPanel" class="panel">
   <h2>Writer Account</h2>
@@ -320,16 +330,10 @@ label{display:block;font-weight:600;font-size:13px}
    <label for="signupPassword">পাসওয়ার্ড</label><input id="signupPassword" class="field" type="password" autocomplete="new-password" placeholder="কমপক্ষে ৬ অক্ষর">
    <button id="signupButton" class="btn dark" style="width:100%" onclick="registerUser()">Create Account</button>
   </div>
-   <!-- Google Login Option -->
 <div style="margin-top: 15px; text-align: center; border-top: 1px solid var(--line); padding-top: 15px;">
   <p style="color: var(--muted); font-size: 13px; margin-bottom: 10px;">অথবা</p>
   <button type="button" class="btn light" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600;" onclick="googleLogin()">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-      <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-      <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
-      <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-    </svg>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
     Google দিয়ে Login করুন
   </button>
 </div>
@@ -476,30 +480,20 @@ label{display:block;font-weight:600;font-size:13px}
    <button class="btn light" onclick="logoutUser()">Logout</button>
   </div>
   <div id="bulkSyncMessage" class="notice hidden"></div>
-<button class="btn dark"
-onclick="approveAllPendingImports()"
-style="width:100%;margin:15px 0;">
-সব Pending গল্প Approve করুন
-</button>
+<button class="btn dark" onclick="approveAllPendingImports()" style="width:100%;margin:15px 0;">সব Pending গল্প Approve করুন</button>
 
 <div id="pendingImportsList"></div>
    
 <hr style="margin:20px 0;">
 <h3>✉ Contact Admin — Inbox</h3>
 
-<button class="btn dark"
-  onclick="loadAdminMessages()"
-  style="width:100%;margin:10px 0;">
-  মেসেজ দেখুন / Refresh
-</button>
+<button class="btn dark" onclick="loadAdminMessages()" style="width:100%;margin:10px 0;">মেসেজ দেখুন / Refresh</button>
 
 <div id="adminContactInbox">
   <p class="notice">মেসেজ লোড হয়নি।</p>
 </div>
    
-   <button class="btn dark" onclick="approveAllPendingImports()" style="width:100%;margin-top:15px;">
-  সব Pending গল্প Approve করুন
-   </button>
+   <button class="btn dark" onclick="approveAllPendingImports()" style="width:100%;margin-top:15px;">সব Pending গল্প Approve করুন</button>
  </div>
 </section>
 
@@ -513,25 +507,16 @@ style="width:100%;margin:15px 0;">
   </div>
  </div>
 </section>
+
 <section id="contactPage" class="hidden">
   <div class="panel">
     <h2>✉ Contact Admin</h2>
     <p>আপনার মতামত, প্রশ্ন বা সমস্যা আমাদের জানান।</p>
 
     <label>আপনার মেসেজ</label>
-    <textarea
-      id="contactMessageInput"
-      class="field"
-      rows="5"
-      maxlength="3000"
-      placeholder="এখানে আপনার মেসেজ লিখুন..."
-    ></textarea>
+    <textarea id="contactMessageInput" class="field" rows="5" maxlength="3000" placeholder="এখানে আপনার মেসেজ লিখুন..."></textarea>
 
-    <button class="btn dark"
-      id="sendContactMessageBtn"
-      onclick="sendContactMessage()">
-      মেসেজ পাঠান
-    </button>
+    <button class="btn dark" id="sendContactMessageBtn" onclick="sendContactMessage()">মেসেজ পাঠান</button>
 
     <div id="contactMessageNotice" class="notice hidden"></div>
 
@@ -559,11 +544,20 @@ style="width:100%;margin:15px 0;">
  <button class="nav-item" id="navWriter" onclick="showPage('writer')"><span>✍</span><span>লেখক</span></button>
  <button class="nav-item" id="navProfile" onclick="viewingAuthorId=null;showPage('profile')"><span>♙</span><span>প্রোফাইল</span></button>
 </nav>
+
+<div id="golpiraReader">
+  <div class="reader-header">
+    <strong>GolpoVerse — গল্প পাঠ</strong>
+    <button onclick="closeGolpiraReader()" style="background:#fff;color:#101629;border:0;padding:9px 15px;border-radius:8px">বন্ধ করুন ✕</button>
+  </div>
+  <div class="reader-body" id="golpiraReaderBody">গল্প লোড হচ্ছে...</div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
 
-/* GolpoVerse Supabase configuration — Publishable key is intended for frontend use. */
+/* GolpoVerse Supabase configuration */
 const SUPABASE_URL = "https://braregeyqrprrhmqdddc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_3bQbus5riktWZqq60AZ3mA_yJMXnEKk";
 
@@ -574,158 +568,15 @@ let currentUser = null;
 let currentProfile = null;
 let currentNovel = null;
 let viewingAuthorId = null;
-  function byId(id){ return document.getElementById(id); }
+
+function byId(id){ return document.getElementById(id); }
+
 async function increaseViewCount(storyId) {
   if (!storyId || !supabaseClient) return;
-
-  const { error } = await supabaseClient.rpc(
-    'increment_story_view',
-    { story_id: storyId }
-  );
-
-  if (error) {
-    console.error("Error increasing view:", error);
-  }
-}
-  
-async function sendContactMessage(){
-  if(!currentUser){
-    alert("মেসেজ পাঠাতে আগে Login করুন।");
-    return;
-  }
-
-  const input = byId("contactMessageInput");
-  const button = byId("sendContactMessageBtn");
-  const message = input.value.trim();
-
-  if(!message){
-    alert("আগে মেসেজ লিখুন।");
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "পাঠানো হচ্ছে...";
-
-  const {error} = await supabaseClient
-    .from("contact_messages")
-    .insert({
-      sender_id: currentUser.id,
-      sender_name: currentProfile?.name || currentUser.email,
-      message: message
-    });
-
-  button.disabled = false;
-  button.textContent = "মেসেজ পাঠান";
-
-  if(error){
-    showNotice("contactMessageNotice",
-      "মেসেজ পাঠানো যায়নি: " + error.message);
-    return;
-  }
-
-  input.value = "";
-  showNotice("contactMessageNotice","আপনার মেসেজ সফলভাবে পাঠানো হয়েছে।");
-  await loadMyContactMessages();
+  const { error } = await supabaseClient.rpc('increment_story_view', { story_id: storyId });
+  if (error) console.error("Error increasing view:", error);
 }
 
-async function loadMyContactMessages(){
-  if(!currentUser) return;
-
-  const {data,error} = await supabaseClient
-    .from("contact_messages")
-    .select("*")
-    .eq("sender_id",currentUser.id)
-    .order("created_at",{ascending:false});
-
-  if(error) return;
-
-  byId("myContactMessages").innerHTML = (data || []).map(m => `
-    <div class="panel" style="margin-top:12px;">
-      <p>${escapeHTML(m.message)}</p>
-      <small>${new Date(m.created_at).toLocaleString()}</small>
-      ${m.admin_reply ? `
-        <hr>
-        <strong>Admin Reply</strong>
-        <p>${escapeHTML(m.admin_reply)}</p>
-      ` : `<p>উত্তরের অপেক্ষায়...</p>`}
-    </div>
-  `).join("") || "<p>এখনও কোনো মেসেজ পাঠানো হয়নি।</p>";
-}
-  
-async function loadAdminMessages(){
-  if(!currentUser || currentProfile?.role !== "admin"){
-    alert("শুধু Admin Inbox দেখতে পারবেন।");
-    return;
-  }
-
-  const box = byId("adminContactInbox");
-  box.textContent = "মেসেজ লোড হচ্ছে...";
-
-  const {data,error} = await supabaseClient
-    .from("contact_messages")
-    .select("*")
-    .order("created_at",{ascending:false});
-
-  if(error){
-    box.textContent = "সমস্যা: " + error.message;
-    return;
-  }
-
-  if(!data.length){
-    box.textContent = "এখনও কোনো মেসেজ আসেনি।";
-    return;
-  }
-
-  box.innerHTML = data.map(m => `
-    <div class="panel" style="margin:12px 0;">
-      <strong>${escapeHTML(m.sender_name || "পাঠক")}</strong>
-      <p>${escapeHTML(m.message)}</p>
-      <small>${new Date(m.created_at).toLocaleString()}</small>
-
-      <textarea class="field"
-        id="reply_${m.id}"
-        placeholder="উত্তর লিখুন...">${escapeHTML(m.admin_reply || "")}</textarea>
-
-      <button class="btn dark"
-        onclick="replyContactMessage('${m.id}')">
-        উত্তর পাঠান
-      </button>
-    </div>
-  `).join("");
-}
-
-async function replyContactMessage(id){
-  if(!currentUser || currentProfile?.role !== "admin"){
-    alert("শুধু Admin উত্তর দিতে পারবেন।");
-    return;
-  }
-
-  const input = byId("reply_" + id);
-  const reply = input.value.trim();
-
-  if(!reply){
-    alert("উত্তর লিখুন।");
-    return;
-  }
-
-  const {error} = await supabaseClient
-    .from("contact_messages")
-    .update({
-      admin_reply: reply,
-      status: "replied",
-      replied_at: new Date().toISOString()
-    })
-    .eq("id",id);
-
-  if(error){
-    alert("উত্তর পাঠানো যায়নি: " + error.message);
-    return;
-  }
-
-  alert("উত্তর সফলভাবে পাঠানো হয়েছে।");
-  await loadAdminMessages();
-}
-  
 function showNotice(id, message, type=""){
   const el = byId(id);
   if(!el) return;
@@ -739,35 +590,102 @@ function hideNotice(id){
   if(el) el.classList.add("hidden");
 }
 
-function showPage(page){
-  const ids = {
-    home:"homePage",
-    books:"booksPage",
-    reader:"readerPage",
-    writer:"writerPage",
-    profile:"profilePage",
-    contact:"contactPage"
-  };
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+function escapeAttr(value){ return escapeHTML(value); }
 
+function safeImage(url, title){
+  if(url && /^https?:\/\//i.test(url)){
+    return '<img src="' + escapeAttr(url) + '" alt="' + escapeAttr(title) + '" loading="lazy" onerror="this.style.display=\'none\'">';
+  }
+  return '<span>✧<br>G</span>';
+}
+  async function sendContactMessage(){
+  if(!currentUser){ alert("মেসেজ পাঠাতে আগে Login করুন।"); return; }
+  const input = byId("contactMessageInput");
+  const button = byId("sendContactMessageBtn");
+  const message = input.value.trim();
+  if(!message){ alert("আগে মেসেজ লিখুন।"); return; }
+  button.disabled = true;
+  button.textContent = "পাঠানো হচ্ছে...";
+  const {error} = await supabaseClient.from("contact_messages").insert({
+      sender_id: currentUser.id,
+      sender_name: currentProfile?.name || currentUser.email,
+      message: message
+    });
+  button.disabled = false;
+  button.textContent = "মেসেজ পাঠান";
+  if(error){ showNotice("contactMessageNotice", "মেসেজ পাঠানো যায়নি: " + error.message); return; }
+  input.value = "";
+  showNotice("contactMessageNotice","আপনার মেসেজ সফলভাবে পাঠানো হয়েছে।");
+  await loadMyContactMessages();
+}
+
+async function loadMyContactMessages(){
+  if(!currentUser) return;
+  const {data,error} = await supabaseClient.from("contact_messages").select("*").eq("sender_id",currentUser.id).order("created_at",{ascending:false});
+  if(error) return;
+  byId("myContactMessages").innerHTML = (data || []).map(m => `
+    <div class="panel" style="margin-top:12px;">
+      <p>${escapeHTML(m.message)}</p>
+      <small>${new Date(m.created_at).toLocaleString()}</small>
+      ${m.admin_reply ? `<hr><strong>Admin Reply</strong><p>${escapeHTML(m.admin_reply)}</p>` : `<p>উত্তরের অপেক্ষায়...</p>`}
+    </div>
+  `).join("") || "<p>এখনও কোনো মেসেজ পাঠানো হয়নি।</p>";
+}
+  
+async function loadAdminMessages(){
+  if(!currentUser || currentProfile?.role !== "admin"){ alert("শুধু Admin Inbox দেখতে পারবেন।"); return; }
+  const box = byId("adminContactInbox");
+  box.textContent = "মেসেজ লোড হচ্ছে...";
+  const {data,error} = await supabaseClient.from("contact_messages").select("*").order("created_at",{ascending:false});
+  if(error){ box.textContent = "সমস্যা: " + error.message; return; }
+  if(!data.length){ box.textContent = "এখনও কোনো মেসেজ আসেনি।"; return; }
+  box.innerHTML = data.map(m => `
+    <div class="panel" style="margin:12px 0;">
+      <strong>${escapeHTML(m.sender_name || "পাঠক")}</strong>
+      <p>${escapeHTML(m.message)}</p>
+      <small>${new Date(m.created_at).toLocaleString()}</small>
+      <textarea class="field" id="reply_${m.id}" placeholder="উত্তর লিখুন...">${escapeHTML(m.admin_reply || "")}</textarea>
+      <button class="btn dark" onclick="replyContactMessage('${m.id}')">উত্তর পাঠান</button>
+    </div>
+  `).join("");
+}
+
+async function replyContactMessage(id){
+  if(!currentUser || currentProfile?.role !== "admin"){ alert("শুধু Admin উত্তর দিতে পারবেন।"); return; }
+  const input = byId("reply_" + id);
+  const reply = input.value.trim();
+  if(!reply){ alert("উত্তর লিখুন।"); return; }
+  const {error} = await supabaseClient.from("contact_messages").update({
+      admin_reply: reply,
+      status: "replied",
+      replied_at: new Date().toISOString()
+    }).eq("id",id);
+  if(error){ alert("উত্তর পাঠানো যায়নি: " + error.message); return; }
+  alert("উত্তর সফলভাবে পাঠানো হয়েছে।");
+  await loadAdminMessages();
+}
+
+function showPage(page){
+  const ids = { home:"homePage", books:"booksPage", reader:"readerPage", writer:"writerPage", profile:"profilePage", contact:"contactPage" };
   Object.entries(ids).forEach(([key,id]) => {
     const node = byId(id);
     if(node) node.classList.toggle("hidden", key !== page);
   });
-
   ["Home","Books","Writer","Profile"].forEach(n => {
     const key = n.toLowerCase();
     const el = byId("nav" + n);
     if(el) el.classList.toggle("active", key === page);
   });
-
   window.scrollTo({top:0, behavior:"smooth"});
-
   if(page === "books") renderAllBooks();
   if(page === "profile") renderProfile();
   if(page === "profile" && currentProfile?.role === "admin"){
-  const dashboard = byId("adminDashboard");
-  const profile = byId("profilePage");
-  if(dashboard && profile) profile.appendChild(dashboard);
+    const dashboard = byId("adminDashboard");
+    const profile = byId("profilePage");
+    if(dashboard && profile) profile.appendChild(dashboard);
   }
   if(page === "contact" && currentUser) loadMyContactMessages();
 }
@@ -775,9 +693,8 @@ function showPage(page){
 function focusSearch(){
   showPage("home");
   setTimeout(() => byId("searchInput")?.focus(), 100);
-}
-
-function switchAuth(mode){
+  }
+  function switchAuth(mode){
   const login = mode === "login";
   byId("loginForm").classList.toggle("hidden", !login);
   byId("signupForm").classList.toggle("hidden", login);
@@ -787,7 +704,125 @@ function switchAuth(mode){
   hideNotice("authMessage");
 }
 
-function setCategory(category){
+async function registerUser(){
+  if(!supabaseClient){showNotice("authMessage","Supabase সংযোগ হয়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।","error");return;}
+  const name = byId("signupName").value.trim();
+  const email = byId("signupEmail").value.trim();
+  const password = byId("signupPassword").value;
+  if(!name || !email || password.length < 6){ showNotice("authMessage","নাম, সঠিক ইমেল এবং কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।","error"); return; }
+  const btn = byId("signupButton");
+  btn.disabled = true; btn.textContent = "অ্যাকাউন্ট তৈরি হচ্ছে...";
+  try{
+    const {data, error} = await supabaseClient.auth.signUp({ email, password, options:{data:{display_name:name}, emailRedirectTo:location.origin + location.pathname} });
+    if(error) throw error;
+    if(data.session){
+      currentUser = data.user; await ensureProfile(name); await showDashboard();
+    }else{
+      showNotice("authMessage","রেজিস্ট্রেশন সফল। ইমেল ইনবক্সে Supabase-এর নিশ্চিতকরণ লিংক দেখুন। নিশ্চিত করার পর Login করুন।","success");
+    }
+  }catch(err){ showNotice("authMessage", friendlyAuthError(err.message), "error"); }
+  finally{ btn.disabled = false; btn.textContent = "Create Account"; }
+}
+
+function friendlyAuthError(message){
+  if(/already registered|already exists/i.test(message)) return "এই ইমেল দিয়ে আগে অ্যাকাউন্ট তৈরি হয়েছে। Login করুন।";
+  if(/invalid email/i.test(message)) return "সঠিক ইমেল ঠিকানা লিখুন।";
+  if(/password should be at least/i.test(message)) return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
+  if(/invalid login credentials/i.test(message)) return "ইমেল বা পাসওয়ার্ড সঠিক নয়।";
+  return message;
+}
+
+async function forgotPassword(){
+  const email = byId("loginEmail").value.trim();
+  if(!email){ showNotice("authMessage","আগে আপনার ইমেল লিখুন।","error"); return; }
+  try{
+    const {error} = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    if(error) throw error;
+    showNotice("authMessage","পাসওয়ার্ড রিসেট লিংক আপনার ইমেলে পাঠানো হয়েছে।","success");
+  }catch(err){ showNotice("authMessage","সমস্যা: " + err.message, "error"); }
+}
+
+async function updatePassword(){
+  const newPassword = byId("newPassword").value;
+  if(!newPassword || newPassword.length < 6){ showNotice("authMessage","কমপক্ষে ৬ অক্ষরের নতুন পাসওয়ার্ড দিন।","error"); return; }
+  try{
+    const {error} = await supabaseClient.auth.updateUser({password:newPassword});
+    if(error) throw error;
+    showNotice("authMessage","পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে।","success");
+    byId("newPassword").value = ""; byId("passwordResetForm").classList.add("hidden"); switchAuth("login");
+  }catch(err){ showNotice("authMessage","সমস্যা: " + err.message, "error"); }
+}
+
+async function ensureProfile(displayName="লেখক"){
+  if(!supabaseClient) throw new Error("Supabase সংযোগ নেই");
+  const {data:{user}, error:userError} = await supabaseClient.auth.getUser();
+  if(userError) throw userError; if(!user) throw new Error("User Login নেই");
+  const {error:profileError} = await supabaseClient.from("profiles").upsert({id:user.id, role:"writer"}, {onConflict:"id", ignoreDuplicates:true});
+  if(profileError) throw profileError;
+}
+
+async function loginUser(){
+  if(!supabaseClient){showNotice("authMessage","Supabase সংযোগ হয়নি। ইন্টারনেট বা CDN সংযোগ পরীক্ষা করুন।","error");return;}
+  const email = byId("loginEmail").value.trim();
+  const password = byId("loginPassword").value;
+  if(!email || !password){showNotice("authMessage","ইমেল এবং পাসওয়ার্ড লিখুন।","error");return;}
+  const btn = byId("loginButton");
+  btn.disabled = true; btn.textContent = "Login হচ্ছে...";
+  try{
+    const {data, error} = await supabaseClient.auth.signInWithPassword({email, password});
+    if(error) throw error;
+    currentUser = data.user; await ensureProfile(data.user.user_metadata?.display_name || "লেখক"); await showDashboard();
+  }catch(err){ showNotice("authMessage", friendlyAuthError(err.message), "error"); }
+  finally{ btn.disabled = false; btn.textContent = "Login করুন"; }
+}
+
+async function googleLogin(){
+  if(!supabaseClient){ showNotice("authMessage", "Supabase সংযোগ হয়নি।", "error"); return; }
+  try{
+    showNotice("authMessage", "Google Login-এ রিডাইরেক্ট করা হচ্ছে...");
+    const {error} = await supabaseClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+    if(error) throw error;
+  }catch(err){ showNotice("authMessage", "Google Login Error: " + err.message, "error"); }
+}
+
+async function logoutUser(){
+  if(supabaseClient){ try{ await supabaseClient.auth.signOut(); }catch(e){ console.error(e); } }
+  currentUser = null; currentProfile = null;
+  byId("authPanel").classList.remove("hidden"); byId("writerDashboard").classList.add("hidden"); byId("adminDashboard").classList.add("hidden"); byId("profileLogoutBtn")?.classList.add("hidden");
+  showNotice("authMessage","আপনি সফলভাবে Logout করেছেন।","success"); showPage("writer");
+}
+
+async function showDashboard(){
+  byId("authPanel").classList.add("hidden"); byId("writerDashboard").classList.add("hidden"); byId("adminDashboard").classList.add("hidden");
+  const {data:profile, error} = await supabaseClient.from("profiles").select("role").eq("id", currentUser.id).maybeSingle();
+  if(error){
+    showNotice("authMessage","Profile Error: " + error.message, "error"); byId("authPanel").classList.remove("hidden"); return;
+  }
+  currentProfile = profile;
+  byId("profileLogoutBtn")?.classList.remove("hidden");
+  if(profile?.role === "admin"){
+    byId("adminDashboard").classList.remove("hidden"); byId("writerDashboard").classList.remove("hidden");
+    byId("writerName").textContent = "স্বাগতম, " + (currentUser?.user_metadata?.display_name || "Admin");
+    await loadPendingImports(); await loadMyNovels();
+  }else{
+    byId("writerDashboard").classList.remove("hidden");
+    byId("writerName").textContent = "স্বাগতম, " + (currentUser?.user_metadata?.display_name || "লেখক");
+    hideNotice("authMessage"); await loadMyNovels();
+  }
+}
+
+async function restoreSession(){
+  if(!supabaseClient) return;
+  const {data, error} = await supabaseClient.auth.getSession();
+  if(error){ console.error("Session error:", error.message); return; }
+  currentUser = data.session?.user || null;
+  if(currentUser){
+    try{ await ensureProfile(currentUser.user_metadata?.display_name || ""); await showDashboard(); }catch(e){ console.error("Restore profile error:", e); }
+  }else{
+    byId("authPanel").classList.remove("hidden"); byId("writerDashboard").classList.add("hidden"); byId("adminDashboard").classList.add("hidden"); byId("profileLogoutBtn")?.classList.add("hidden");
+  }
+  }
+  function setCategory(category){
   activeCategory = category;
   document.querySelectorAll("#categoryChips .chip").forEach(b => {
     const clean = b.textContent.trim().replace(/^📚 |^❤️ |^💔 |^🕵️ |^🔥 |^📖 |^✨ /, "");
@@ -796,47 +831,22 @@ function setCategory(category){
   renderBooks();
 }
 
-function escapeHTML(value){
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-  }[c]));
-}
-
-function escapeAttr(value){ return escapeHTML(value); }
-
-function safeImage(url, title){
-  if(url && /^https?:\/\//i.test(url)){
-    return '<img src="' + escapeAttr(url) + '" alt="' + escapeAttr(title) + '" loading="lazy" onerror="this.style.display=\'none\'">';
-  }
-  return '<span>✧<br>G</span>';
-}
-
 function coverMarkup(novel, cls="book-cover"){
   return '<div class="' + cls + '">' + safeImage(novel.cover_url, novel.title) + '</div>';
 }
 
-
 function bookCard(novel){
   const author = novel.author_name || "GolpoVerse লেখক";
-  const sourceUrl = /^https:\/\//i.test(novel.source_url || "")
-    ? novel.source_url
-    : "";
-
-  const storyLink = sourceUrl
-    ? 'href="' + escapeAttr(sourceUrl) + '" target="_blank" rel="noopener noreferrer"'
-    : 'href="#" onclick="openNovel(\'' + escapeAttr(novel.id) + '\');return false;"';
-
+  const sourceUrl = /^https:\/\//i.test(novel.source_url || "") ? novel.source_url : "";
+  const storyLink = sourceUrl ? 'href="' + escapeAttr(sourceUrl) + '" target="_blank" rel="noopener noreferrer"' : 'href="#" onclick="openNovel(\'' + escapeAttr(novel.id) + '\');return false;"';
   const views = Number(novel.content?.views ?? novel.views ?? 0);
-
-  
-return '<article class="book-card" style="cursor:pointer" data-url="' + escapeAttr(sourceUrl) + '" onclick="if(!event.target.closest(\'a\')){if(this.dataset.url){window.open(this.dataset.url,\'_blank\',\'noopener,noreferrer\')}else{openNovel(\'' + escapeAttr(novel.id) + '\')}}">' +
+  return '<article class="book-card" style="cursor:pointer" data-url="' + escapeAttr(sourceUrl) + '" onclick="if(!event.target.closest(\'a\')){if(this.dataset.url){window.open(this.dataset.url,\'_blank\',\'noopener,noreferrer\')}else{openNovel(\'' + escapeAttr(novel.id) + '\')}}">' +
     '<a ' + storyLink + '>' + coverMarkup(novel) + '</a>' +
     '<h3><a ' + storyLink + '>' + escapeHTML(novel.title) + '</a></h3>' +
     '<div class="book-author">লেখক: ' + escapeHTML(author) + '</div>' +
     '<div class="book-meta">👁️ ' + views + '</div>' +
     '</article>';
 }
-
 
 function featureCard(novel){
   return '<article class="feature">' + coverMarkup(novel, "cover") +
@@ -848,69 +858,39 @@ function featureCard(novel){
 async function loadPublicNovels(){
   if(!supabaseClient){
     const msg = '<div class="empty">Supabase সংযোগ তৈরি হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজটি রিফ্রেশ করুন।</div>';
-    byId("featuredBooks").innerHTML = msg;
-    byId("latestBooks").innerHTML = msg;
-    byId("popularBooks").innerHTML = msg;
-    return;
+    byId("featuredBooks").innerHTML = msg; byId("latestBooks").innerHTML = msg; byId("popularBooks").innerHTML = msg; return;
   }
   try{
-    const {data, error} = await supabaseClient
-      .from("novels")
-.select("id,title,slug,description,cover_url,genre,status,visibility,views,created_at,published_at,author_id,author_name,source_url")
-      .eq("status", "published")
-      .or("visibility.eq.public,visibility.is.null")
-      .order("created_at", {ascending:false})
-      .limit(60);
-
+    const {data, error} = await supabaseClient.from("novels")
+      .select("id,title,slug,description,cover_url,genre,status,visibility,views,created_at,published_at,author_id,author_name,source_url")
+      .eq("status", "published").or("visibility.eq.public,visibility.is.null").order("created_at", {ascending:false}).limit(60);
     if(error) throw error;
-
     allNovels = data || [];
     renderBooks();
     if(!byId("booksPage").classList.contains("hidden")) renderAllBooks();
   }catch(err){
     console.error("Public novels error:", err);
     const msg = '<div class="empty">উপন্যাস লোড করা যায়নি: ' + escapeHTML(err.message || "অজানা ত্রুটি") + '<br><button class="small-btn" style="margin-top:8px" onclick="loadPublicNovels()">আবার চেষ্টা করুন</button></div>';
-    byId("featuredBooks").innerHTML = msg;
-    byId("latestBooks").innerHTML = msg;
-    byId("popularBooks").innerHTML = msg;
+    byId("featuredBooks").innerHTML = msg; byId("latestBooks").innerHTML = msg; byId("popularBooks").innerHTML = msg;
   }
 }
+
 function filteredNovels(query=""){
   const q = query.trim().toLowerCase();
-
-  const categoryMap = {
-    "উপন্যাস": [],
-    "প্রেম": ["প্রেম", "রোমান্টিক", "romantic", "love"],
-    "বিরহ": ["বিরহ", "বেদনা", "sad", "tragedy"],
-    "রহস্য": ["রহস্য", "থ্রিলার", "mystery", "thriller"]
-  };
-
+  const categoryMap = { "উপন্যাস": [], "প্রেম": ["প্রেম", "রোমান্টিক", "romantic", "love"], "বিরহ": ["বিরহ", "বেদনা", "sad", "tragedy"], "রহস্য": ["রহস্য", "থ্রিলার", "mystery", "thriller"] };
   return allNovels.filter(n => {
     const genre = (n.genre || "").toLowerCase();
-
-    const category = (activeCategory || "")
-      .replace(/[📚❤️💔🕵️]/g, "")
-      .trim();
-
-    const matchCategory =
-      !category ||
-      category === "সব" ||
-      category === "উপন্যাস" ||
-      (categoryMap[category] || [category])
-        .some(word => genre.includes(word.toLowerCase()));
-
-    const matchText = !q ||
-      [n.title, n.genre, n.description, n.author_name]
-      .join(" ").toLowerCase().includes(q);
-
+    const category = (activeCategory || "").replace(/[📚❤️💔🕵️]/g, "").trim();
+    const matchCategory = !category || category === "সব" || category === "উপন্যাস" || (categoryMap[category] || [category]).some(word => genre.includes(word.toLowerCase()));
+    const matchText = !q || [n.title, n.genre, n.description, n.author_name].join(" ").toLowerCase().includes(q);
     return matchCategory && matchText;
   });
 }
+
 function renderBooks(){
   const query = byId("searchInput")?.value || "";
   const list = filteredNovels(query);
   const popularList = [...list].sort((a,b) => (Number(b.views)||0) - (Number(a.views)||0));
-
   byId("featuredBooks").innerHTML = list.length ? list.slice(0,5).map(featureCard).join("") : '<div class="empty">এখনও কোনো প্রকাশিত উপন্যাস পাওয়া যায়নি।</div>';
   byId("latestBooks").innerHTML = list.length ? list.slice(0,4).map(bookCard).join("") : '<div class="empty">এই বিভাগে কোনো উপন্যাস নেই।</div>';
   byId("popularBooks").innerHTML = popularList.length ? popularList.slice(0,4).map(bookCard).join("") : '<div class="empty">জনপ্রিয় উপন্যাস পরে এখানে দেখানো হবে।</div>';
@@ -925,53 +905,30 @@ function renderAllBooks(){
 async function openNovel(id){
   if(!supabaseClient) return;
   let novel = allNovels.find(n => n.id === id);
-
   if(!novel){
-    const {data} = await supabaseClient
-      .from("novels")
-      .select("id,title,slug,description,cover_url,genre,status,visibility,views,created_at,published_at,author_id")
-      .eq("id", id)
-      .maybeSingle();
+    const {data} = await supabaseClient.from("novels").select("id,title,slug,description,cover_url,genre,status,visibility,views,created_at,published_at,author_id").eq("id", id).maybeSingle();
     novel = data;
   }
-  if(!novel){
-    alert("উপন্যাসটি খুঁজে পাওয়া যায়নি।");
-    return;
-  }
-
+  if(!novel){ alert("উপন্যাসটি খুঁজে পাওয়া যায়নি।"); return; }
   currentNovel = novel;
   showPage("reader");
   const readerContent = byId("readerContent");
-  readerContent.innerHTML =
-    '<h2>' + escapeHTML(novel.title) + '</h2>' +
+  readerContent.innerHTML = '<h2>' + escapeHTML(novel.title) + '</h2>' +
     '<p style="color:var(--red)">লেখক: ' + escapeHTML(novel.author_name || "GolpoVerse লেখক") + '</p>' +
     '<p style="margin:10px 0 18px">' + escapeHTML(novel.description || "") + '</p>' +
     '<h3>অধ্যায়সমূহ</h3>' +
     '<div id="chaptersLoadingNotice" class="notice">অধ্যায় লোড হচ্ছে...</div>';
-
   const isOwner = currentUser && novel.author_id === currentUser.id;
-  let query = supabaseClient
-    .from("chapters")
-    .select("id,chapter_number,title,content,status,created_at")
-    .eq("novel_id", id)
-    .order("chapter_number", {ascending:true});
-
+  let query = supabaseClient.from("chapters").select("id,chapter_number,title,content,status,created_at").eq("novel_id", id).order("chapter_number", {ascending:true});
   if(!isOwner) query = query.eq("status", "published");
-
   const {data, error} = await query;
   byId("chaptersLoadingNotice")?.remove();
-
   if(error){
     readerContent.insertAdjacentHTML("beforeend", '<div class="notice error">অধ্যায় লোড করা যায়নি: ' + escapeHTML(error.message) + '</div>');
     return;
   }
-
   const chapters = data || [];
-  if(!chapters.length){
-    readerContent.insertAdjacentHTML("beforeend", '<div class="empty">এই উপন্যাসের কোনো প্রকাশিত অধ্যায় নেই।</div>');
-    return;
-  }
-
+  if(!chapters.length){ readerContent.insertAdjacentHTML("beforeend", '<div class="empty">এই উপন্যাসের কোনো প্রকাশিত অধ্যায় নেই।</div>'); return; }
   const list = document.createElement("div");
   chapters.forEach((ch, idx) => {
     const row = document.createElement("div");
@@ -979,20 +936,14 @@ async function openNovel(id){
     const title = document.createElement("strong");
     title.textContent = "পর্ব " + ch.chapter_number + " — " + ch.title + (ch.status !== "published" ? " (Draft)" : "");
     const btn = document.createElement("button");
-    btn.className = "small-btn";
-    btn.textContent = "পড়ুন";
+    btn.className = "small-btn"; btn.textContent = "পড়ুন";
     btn.addEventListener("click", () => readChapter(ch, chapters, idx));
-    row.append(title, btn);
-    list.appendChild(row);
+    row.append(title, btn); list.appendChild(row);
   });
   readerContent.appendChild(list);
-
   try{
     if(novel.status === "published"){
-      await supabaseClient
-        .from("novels")
-        .update({views: (Number(novel.views) || 0) + 1})
-        .eq("id", id);
+      await supabaseClient.from("novels").update({views: (Number(novel.views) || 0) + 1}).eq("id", id);
     }
   }catch(_){}
 }
@@ -1000,468 +951,117 @@ async function openNovel(id){
 function readChapter(ch, chapters=[], index=0){
   const existing = byId("chapterReader");
   if(existing) existing.remove();
-
   const box = document.createElement("article");
-  box.id = "chapterReader";
-  box.style.marginTop = "18px";
-
+  box.id = "chapterReader"; box.style.marginTop = "18px";
   const h = document.createElement("h2");
   h.textContent = "পর্ব " + ch.chapter_number + " — " + ch.title;
-
   const body = document.createElement("div");
-  body.className = "reader";
-  body.textContent = ch.content || "এই অধ্যায়ে লেখা যোগ করা হয়নি।";
-
+  body.className = "reader"; body.textContent = ch.content || "এই অধ্যায়ে লেখা যোগ করা হয়নি।";
   box.append(h, body);
-
   if(chapters.length > 1){
     const nav = document.createElement("div");
     nav.className = "dashboard-actions";
     if(index > 0){
       const prevBtn = document.createElement("button");
-      prevBtn.className = "btn light";
-      prevBtn.textContent = "← আগের পর্ব";
+      prevBtn.className = "btn light"; prevBtn.textContent = "← আগের পর্ব";
       prevBtn.onclick = () => readChapter(chapters[index - 1], chapters, index - 1);
       nav.appendChild(prevBtn);
     }
     if(index < chapters.length - 1){
       const nextBtn = document.createElement("button");
-      nextBtn.className = "btn dark";
-      nextBtn.textContent = "পরবর্তী পর্ব →";
+      nextBtn.className = "btn dark"; nextBtn.textContent = "পরবর্তী পর্ব →";
       nextBtn.onclick = () => readChapter(chapters[index + 1], chapters, index + 1);
       nav.appendChild(nextBtn);
     }
     box.appendChild(nav);
   }
-
   byId("readerContent").appendChild(box);
   box.scrollIntoView({behavior:"smooth"});
-  }
-    async function registerUser(){
-  if(!supabaseClient){showNotice("authMessage","Supabase সংযোগ হয়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।","error");return;}
-  const name = byId("signupName").value.trim();
-  const email = byId("signupEmail").value.trim();
-  const password = byId("signupPassword").value;
-  if(!name || !email || password.length < 6){
-    showNotice("authMessage","নাম, সঠিক ইমেল এবং কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।","error");
-    return;
-  }
-  const btn = byId("signupButton");
-  btn.disabled = true;
-  btn.textContent = "অ্যাকাউন্ট তৈরি হচ্ছে...";
-  try{
-    const {data, error} = await supabaseClient.auth.signUp({
-      email,
-      password,
-      options:{data:{display_name:name}, emailRedirectTo:location.origin + location.pathname}
-    });
-    if(error) throw error;
-    if(data.session){
-      currentUser = data.user;
-      await ensureProfile(name);
-      await showDashboard();
-    }else{
-      showNotice("authMessage","রেজিস্ট্রেশন সফল। ইমেল ইনবক্সে Supabase-এর নিশ্চিতকরণ লিংক দেখুন। নিশ্চিত করার পর Login করুন।","success");
-    }
-  }catch(err){
-    showNotice("authMessage", friendlyAuthError(err.message), "error");
-  }finally{
-    btn.disabled = false;
-    btn.textContent = "Create Account";
-  }
-}
-
-function friendlyAuthError(message){
-  if(/already registered|already exists/i.test(message)) return "এই ইমেল দিয়ে আগে অ্যাকাউন্ট তৈরি হয়েছে। Login করুন।";
-  if(/invalid email/i.test(message)) return "সঠিক ইমেল ঠিকানা লিখুন।";
-  if(/password should be at least/i.test(message)) return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
-  if(/invalid login credentials/i.test(message)) return "ইমেল বা পাসওয়ার্ড সঠিক নয়।";
-  return message;
-}
-
-async function forgotPassword(){
-  const email = byId("loginEmail").value.trim();
-  if(!email){
-    showNotice("authMessage","আগে আপনার ইমেল লিখুন।","error");
-    return;
-  }
-  try{
-    const {error} = await supabaseClient.auth.resetPasswordForEmail(email, {
-      redirectTo: location.origin + location.pathname
-    });
-    if(error) throw error;
-    showNotice("authMessage","পাসওয়ার্ড রিসেট লিংক আপনার ইমেলে পাঠানো হয়েছে।","success");
-  }catch(err){
-    showNotice("authMessage","সমস্যা: " + err.message, "error");
-  }
-}
-
-async function updatePassword(){
-  const newPassword = byId("newPassword").value;
-  if(!newPassword || newPassword.length < 6){
-    showNotice("authMessage","কমপক্ষে ৬ অক্ষরের নতুন পাসওয়ার্ড দিন।","error");
-    return;
-  }
-  try{
-    const {error} = await supabaseClient.auth.updateUser({password:newPassword});
-    if(error) throw error;
-    showNotice("authMessage","পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে।","success");
-    byId("newPassword").value = "";
-    byId("passwordResetForm").classList.add("hidden");
-    switchAuth("login");
-  }catch(err){
-    showNotice("authMessage","সমস্যা: " + err.message, "error");
-  }
-}
-
-async function ensureProfile(displayName="লেখক"){
-  if(!supabaseClient) throw new Error("Supabase সংযোগ নেই");
-  const {data:{user}, error:userError} = await supabaseClient.auth.getUser();
-  if(userError) throw userError;
-  if(!user) throw new Error("User Login নেই");
-
-  const {error:profileError} = await supabaseClient
-    .from("profiles")
-    .upsert({id:user.id, role:"writer"}, {onConflict:"id", ignoreDuplicates:true});
-
-  if(profileError) throw profileError;
-}
-
-async function loginUser(){
-  if(!supabaseClient){showNotice("authMessage","Supabase সংযোগ হয়নি। ইন্টারনেট বা CDN সংযোগ পরীক্ষা করুন।","error");return;}
-  const email = byId("loginEmail").value.trim();
-  const password = byId("loginPassword").value;
-  if(!email || !password){showNotice("authMessage","ইমেল এবং পাসওয়ার্ড লিখুন।","error");return;}
-  const btn = byId("loginButton");
-  btn.disabled = true;
-  btn.textContent = "Login হচ্ছে...";
-  try{
-    const {data, error} = await supabaseClient.auth.signInWithPassword({email, password});
-    if(error) throw error;
-    currentUser = data.user;
-    await ensureProfile(data.user.user_metadata?.display_name || "লেখক");
-    await showDashboard();
-  }catch(err){
-    showNotice("authMessage", friendlyAuthError(err.message), "error");
-  }finally{
-    btn.disabled = false;
-    btn.textContent = "Login করুন";
-  }
-}
-async function googleLogin(){
-  if(!supabaseClient){ showNotice("authMessage", "Supabase সংযোগ হয়নি।", "error"); return; }
-  try{
-    showNotice("authMessage", "Google Login-এ রিডাইরেক্ট করা হচ্ছে...");
-    const {error} = await supabaseClient.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: location.origin + location.pathname
-      }
-    });
-    if(error) throw error;
-  }catch(err){
-    showNotice("authMessage", "Google Login Error: " + err.message, "error");
-  }
-}
-async function logoutUser(){
-  if(supabaseClient){
-    try{ await supabaseClient.auth.signOut(); }catch(e){ console.error(e); }
-  }
-  currentUser = null;
-  currentProfile = null;
-  byId("authPanel").classList.remove("hidden");
-  byId("writerDashboard").classList.add("hidden");
-  byId("adminDashboard").classList.add("hidden");
-  byId("profileLogoutBtn")?.classList.add("hidden");
-  showNotice("authMessage","আপনি সফলভাবে Logout করেছেন।","success");
-  showPage("writer");
-}
-
-async function showDashboard(){
-  byId("authPanel").classList.add("hidden");
-  byId("writerDashboard").classList.add("hidden");
-  byId("adminDashboard").classList.add("hidden");
-
-  const {data:profile, error} = await supabaseClient
-    .from("profiles")
-    .select("role")
-    .eq("id", currentUser.id)
-    .maybeSingle();
-
-  if(error){
-    showNotice("authMessage","Profile Error: " + error.message, "error");
-    byId("authPanel").classList.remove("hidden");
-    return;
-  }
-
-  currentProfile = profile;
-  byId("profileLogoutBtn")?.classList.remove("hidden");
-
-  if(profile?.role === "admin"){
-    byId("adminDashboard").classList.remove("hidden");
-    byId("writerDashboard").classList.remove("hidden");
-    byId("writerName").textContent = "স্বাগতম, " + (currentUser?.user_metadata?.display_name || "Admin");
-    await loadPendingImports();
-    await loadMyNovels();
-  }else{
-    byId("writerDashboard").classList.remove("hidden");
-    byId("writerName").textContent = "স্বাগতম, " + (currentUser?.user_metadata?.display_name || "লেখক");
-    hideNotice("authMessage");
-    await loadMyNovels();
-  }
-}
-
-async function restoreSession(){
-  if(!supabaseClient) return;
-  const {data, error} = await supabaseClient.auth.getSession();
-  if(error){
-    console.error("Session error:", error.message);
-    return;
-  }
-  currentUser = data.session?.user || null;
-  if(currentUser){
-    try{
-      await ensureProfile(currentUser.user_metadata?.display_name || "");
-      await showDashboard();
-    }catch(e){
-      console.error("Restore profile error:", e);
-    }
-  }else{
-    byId("authPanel").classList.remove("hidden");
-    byId("writerDashboard").classList.add("hidden");
-    byId("adminDashboard").classList.add("hidden");
-    byId("profileLogoutBtn")?.classList.add("hidden");
-  }
 }
 
 async function handleImportTypeChange(){
-  const type = byId("importType").value;
-  const wrap = byId("targetNovelWrap");
-  const select = byId("targetNovelId");
-
-  if(type !== "chapter"){
-    wrap.classList.add("hidden");
-    select.value = "";
-    return;
-  }
-
-  wrap.classList.remove("hidden");
-  select.innerHTML = '<option value="">উপন্যাস নির্বাচন করুন</option>';
+  const type = byId("importType").value; const wrap = byId("targetNovelWrap"); const select = byId("targetNovelId");
+  if(type !== "chapter"){ wrap.classList.add("hidden"); select.value = ""; return; }
+  wrap.classList.remove("hidden"); select.innerHTML = '<option value="">উপন্যাস নির্বাচন করুন</option>';
   if(!currentUser) return;
-
-  const {data, error} = await supabaseClient
-    .from("novels")
-    .select("id,title")
-    .eq("author_id", currentUser.id)
-    .order("created_at", {ascending:false})
-    .limit(20);
-
-  if(error){
-    alert("উপন্যাস লোড হয়নি: " + error.message);
-    return;
-  }
-
+  const {data, error} = await supabaseClient.from("novels").select("id,title").eq("author_id", currentUser.id).order("created_at", {ascending:false}).limit(20);
+  if(error){ alert("উপন্যাস লোড হয়নি: " + error.message); return; }
   (data || []).forEach(novel => {
-    const option = document.createElement("option");
-    option.value = novel.id;
-    option.textContent = novel.title;
-    select.appendChild(option);
+    const option = document.createElement("option"); option.value = novel.id; option.textContent = novel.title; select.appendChild(option);
   });
 }
 
 async function uploadImportCover(){
-  const file = byId("importCover").files[0];
-  if(!file) return null;
-
+  const file = byId("importCover").files[0]; if(!file) return null;
   const extension = file.name.split(".").pop();
   const uniqueId = (window.crypto?.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2));
   const filePath = `${currentUser.id}/imports/${uniqueId}.${extension}`;
-
-  const {error} = await supabaseClient.storage
-    .from("novel-covers")
-    .upload(filePath, file, {upsert:false});
-
+  const {error} = await supabaseClient.storage.from("novel-covers").upload(filePath, file, {upsert:false});
   if(error) throw error;
-
-  const {data:publicData} = supabaseClient.storage
-    .from("novel-covers")
-    .getPublicUrl(filePath);
-
+  const {data:publicData} = supabaseClient.storage.from("novel-covers").getPublicUrl(filePath);
   return publicData.publicUrl;
 }
 
 async function submitImportRequest(){
   if(!currentUser){alert("আগে Login করুন।");return;}
-
-  const importType = byId("importType").value;
-  const sourceName = byId("importSourceName").value.trim();
-  const sourceUrl = byId("importSourceUrl").value.trim();
-  const title = byId("importTitle").value.trim();
-  const author = byId("importAuthor").value.trim();
-  const content = byId("importContent").value.trim();
-  const permission = byId("importPermission").checked;
-  const targetNovelId = importType === "chapter" ? byId("targetNovelId").value : null;
-
-  if(!sourceName || !title || !author || !content){
-    alert("সব প্রয়োজনীয় তথ্য পূরণ করুন।");
-    return;
-  }
-  if(importType === "chapter" && !targetNovelId){
-    alert("যে উপন্যাসে Episode যোগ করবে সেটি নির্বাচন করুন।");
-    return;
-  }
-  if(!permission){
-    alert("লেখার মালিকানা বা প্রকাশের অনুমতি নিশ্চিত করুন।");
-    return;
-  }
-  if(sourceUrl){
-    try{ new URL(sourceUrl); }catch(_){ alert("সঠিক ওয়েবসাইট URL দিন।"); return; }
-  }
-
+  const importType = byId("importType").value; const sourceName = byId("importSourceName").value.trim(); const sourceUrl = byId("importSourceUrl").value.trim();
+  const title = byId("importTitle").value.trim(); const author = byId("importAuthor").value.trim(); const content = byId("importContent").value.trim();
+  const permission = byId("importPermission").checked; const targetNovelId = importType === "chapter" ? byId("targetNovelId").value : null;
+  if(!sourceName || !title || !author || !content){ alert("সব প্রয়োজনীয় তথ্য পূরণ করুন।"); return; }
+  if(importType === "chapter" && !targetNovelId){ alert("যে উপন্যাসে Episode যোগ করবে সেটি নির্বাচন করুন।"); return; }
+  if(!permission){ alert("লেখার মালিকানা বা প্রকাশের অনুমতি নিশ্চিত করুন।"); return; }
+  if(sourceUrl){ try{ new URL(sourceUrl); }catch(_){ alert("সঠিক ওয়েবসাইট URL দিন।"); return; } }
   const button = document.querySelector('button[onclick="submitImportRequest()"]');
-  button.disabled = true;
-  button.textContent = "জমা হচ্ছে...";
-
+  button.disabled = true; button.textContent = "জমা হচ্ছে...";
   try{
     const coverUrl = await uploadImportCover();
-    const {error} = await supabaseClient
-      .from("pending_imports")
-      .insert({
-        submitted_by: currentUser.id,
-        import_type: importType,
-        target_novel_id: targetNovelId,
-        source_name: sourceName,
-        source_url: sourceUrl,
-        title: title,
-        author_name: author,
-        content: {text: content},
-        cover_url: coverUrl,
-        status: "pending"
+    const {error} = await supabaseClient.from("pending_imports").insert({
+        submitted_by: currentUser.id, import_type: importType, target_novel_id: targetNovelId, source_name: sourceName, source_url: sourceUrl, title: title, author_name: author, content: {text: content}, cover_url: coverUrl, status: "pending"
       });
-
     if(error) throw error;
-
     showNotice("importMessage","Cover-সহ সফলভাবে Admin-এর কাছে জমা হয়েছে।","success");
-    byId("importSourceName").value = "";
-    byId("importSourceUrl").value = "";
-    byId("importTitle").value = "";
-    byId("importAuthor").value = "";
-    byId("importContent").value = "";
-    byId("importCover").value = "";
-    byId("importPermission").checked = false;
+    byId("importSourceName").value = ""; byId("importSourceUrl").value = ""; byId("importTitle").value = ""; byId("importAuthor").value = ""; byId("importContent").value = ""; byId("importCover").value = ""; byId("importPermission").checked = false;
     if(importType === "chapter") byId("targetNovelId").value = "";
-  }catch(error){
-    showNotice("importMessage","জমা দেওয়া যায়নি: " + error.message, "error");
-  }finally{
-    button.disabled = false;
-    button.textContent = "Admin-এর কাছে জমা দিন";
-  }
-  }
-  async function startBulkSync(){
+  }catch(error){ showNotice("importMessage","জমা দেওয়া যায়নি: " + error.message, "error"); }
+  finally{ button.disabled = false; button.textContent = "Admin-এর কাছে জমা দিন"; }
+}
+
+async function startBulkSync(){
   const btn = byId("bulkSyncButton");
   try{
-    let {data:sessionData, error:sessionError} = await supabaseClient.auth.getSession();
-    if(sessionError) throw sessionError;
-
-    let session = sessionData?.session;
-    if(!session?.access_token){
-      const {data:refreshed} = await supabaseClient.auth.refreshSession();
-      session = refreshed?.session;
-    }
-
-    if(!session?.access_token){
-      showNotice("bulkSyncMessage","Admin login session পাওয়া যায়নি। আবার Admin Login করুন।","error");
-      return;
-    }
-
-    btn.disabled = true;
-    btn.textContent = "Sync চলছে...";
-    showNotice("bulkSyncMessage","সোর্স ওয়েবসাইট থেকে নতুন গল্প সংগ্রহ করা হচ্ছে...");
-
-    const {data, error} = await supabaseClient.functions.invoke("golponir-bulk-sync", {
-      body: {action:"sync_all"},
-      headers: {Authorization: "Bearer " + session.access_token}
-    });
-
+    let {data:sessionData, error:sessionError} = await supabaseClient.auth.getSession(); if(sessionError) throw sessionError;
+    let session = sessionData?.session; if(!session?.access_token){ const {data:refreshed} = await supabaseClient.auth.refreshSession(); session = refreshed?.session; }
+    if(!session?.access_token){ showNotice("bulkSyncMessage","Admin login session পাওয়া যায়নি। আবার Admin Login করুন।","error"); return; }
+    btn.disabled = true; btn.textContent = "Sync চলছে..."; showNotice("bulkSyncMessage","সোর্স ওয়েবসাইট থেকে নতুন গল্প সংগ্রহ করা হচ্ছে...");
+    const {data, error} = await supabaseClient.functions.invoke("golponir-bulk-sync", { body: {action:"sync_all"}, headers: {Authorization: "Bearer " + session.access_token} });
     if(error) throw error;
-
-    showNotice("bulkSyncMessage", data?.message || "Bulk Sync সম্পন্ন হয়েছে।", "success");
-    await loadPendingImports();
+    showNotice("bulkSyncMessage", data?.message || "Bulk Sync সম্পন্ন হয়েছে।", "success"); await loadPendingImports();
   }catch(error){
-    console.error("Bulk Sync Error:", error);
-    let detail = error?.message || "Bulk Sync ব্যর্থ হয়েছে।";
-    try{
-      if(error?.context && typeof error.context.text === "function"){
-        const responseText = await error.context.text();
-        if(responseText) detail += " | " + responseText;
-      }
-    }catch(_){}
+    console.error("Bulk Sync Error:", error); let detail = error?.message || "Bulk Sync ব্যর্থ হয়েছে।";
+    try{ if(error?.context && typeof error.context.text === "function"){ const responseText = await error.context.text(); if(responseText) detail += " | " + responseText; } }catch(_){}
     showNotice("bulkSyncMessage","Sync Error: " + detail, "error");
-  }finally{
-    if(btn){
-      btn.disabled = false;
-      btn.textContent = "সব Website Sync শুরু করুন";
-    }
-  }
+  }finally{ if(btn){ btn.disabled = false; btn.textContent = "সব Website Sync শুরু করুন"; } }
 }
+
 async function approveAllPendingImports(){
   if(!confirm("সব Pending গল্প Approve করতে চান?")) return;
-
-  const {data, error} = await supabaseClient
-    .from("pending_imports")
-    .select("id")
-    .eq("status", "pending");
-
-  if(error){
-    alert("তথ্য পাওয়া যায়নি: " + error.message);
-    return;
-  }
-
-  if(!data || !data.length){
-    alert("কোনো Pending গল্প নেই।");
-    return;
-  }
-
-  let success = 0;
-  let failed = 0;
-
+  const {data, error} = await supabaseClient.from("pending_imports").select("id").eq("status", "pending");
+  if(error){ alert("তথ্য পাওয়া যায়নি: " + error.message); return; }
+  if(!data || !data.length){ alert("কোনো Pending গল্প নেই।"); return; }
+  let success = 0; let failed = 0;
   for(const item of data){
-    const {error} = await supabaseClient.rpc(
-      "approve_pending_import",
-      {pending_id: item.id}
-    );
-
-    if(error) failed++;
-    else success++;
+    const {error} = await supabaseClient.rpc("approve_pending_import", {pending_id: item.id});
+    if(error) failed++; else success++;
   }
-
-  await loadPendingImports();
-  await loadPublicNovels();
-
-  alert(
-    "Approve হয়েছে: " + success +
-    "\nব্যর্থ হয়েছে: " + failed
-  );
+  await loadPendingImports(); await loadPublicNovels();
+  alert("Approve হয়েছে: " + success + "\nব্যর্থ হয়েছে: " + failed);
 }
+
 async function loadPendingImports(){
-  const area = byId("pendingImportsList");
-  area.textContent = "Pending গল্প লোড হচ্ছে...";
-
-  const {data, error} = await supabaseClient
-    .from("pending_imports")
-    .select("id,import_type,source_name,source_url,title,author_name,status,created_at,cover_url")
-    .eq("status","pending")
-    .order("created_at",{ascending:false});
-
-  if(error){
-    area.textContent = "লোড করা যায়নি: " + error.message;
-    return;
-  }
-  if(!data?.length){
-    area.textContent = "এখন কোনো Pending গল্প নেই।";
-    return;
-  }
-
+  const area = byId("pendingImportsList"); area.textContent = "Pending গল্প লোড হচ্ছে...";
+  const {data, error} = await supabaseClient.from("pending_imports").select("id,import_type,source_name,source_url,title,author_name,status,created_at,cover_url").eq("status","pending").order("created_at",{ascending:false});
+  if(error){ area.textContent = "লোড করা যায়নি: " + error.message; return; }
+  if(!data?.length){ area.textContent = "এখন কোনো Pending গল্প নেই।"; return; }
   area.innerHTML = data.map(item => `
     <div class="novel-row">
       ${item.cover_url ? `<img src="${escapeHTML(item.cover_url)}" alt="Cover Image" loading="lazy" style="width:130px;height:170px;object-fit:cover;border-radius:10px;margin:8px 0;">` : ""}
@@ -1482,331 +1082,142 @@ async function approvePendingImport(id){
   if(!confirm("এই গল্পটি প্রকাশ করতে চান?")) return;
   const {error} = await supabaseClient.rpc("approve_pending_import", {pending_id:id});
   if(error){ alert("Approve করা যায়নি: " + error.message); return; }
-  alert("গল্প সফলভাবে প্রকাশ হয়েছে!");
-  await loadPendingImports();
-  await loadPublicNovels();
+  alert("গল্প সফলভাবে প্রকাশ হয়েছে!"); await loadPendingImports(); await loadPublicNovels();
 }
 
 async function rejectPendingImport(id){
   if(!confirm("এই গল্পটি Reject করতে চান?")) return;
   const {error} = await supabaseClient.rpc("reject_pending_import", {pending_id:id});
   if(error){ alert("Reject করা যায়নি: " + error.message); return; }
-  alert("গল্প Reject হয়েছে।");
-  await loadPendingImports();
+  alert("গল্প Reject হয়েছে।"); await loadPendingImports();
   }
   function openNovelForm(novel=null){
   const isEdit = Boolean(novel && novel.id);
-  byId("novelEditor").classList.remove("hidden");
-  byId("novelEditorTitle").textContent = isEdit ? "উপন্যাস সম্পাদনা" : "নতুন উপন্যাস";
-  byId("editingNovelId").value = novel?.id || "";
-  byId("novelTitle").value = novel?.title || "";
+  byId("novelEditor").classList.remove("hidden"); byId("novelEditorTitle").textContent = isEdit ? "উপন্যাস সম্পাদনা" : "নতুন উপন্যাস";
+  byId("editingNovelId").value = novel?.id || ""; byId("novelTitle").value = novel?.title || "";
   byId("novelAuthor").value = novel?.author_name || currentUser?.user_metadata?.display_name || "";
-  byId("novelGenre").value = novel?.genre || "";
-  byId("novelVisibility").value = novel?.visibility || "public";
-  byId("novelCover").value = novel?.cover_url || "";
-  byId("novelCoverFile").value = "";
-  byId("novelDescription").value = novel?.description || "";
-
-  byId("episodeQuestionWrapper").classList.toggle("hidden", isEdit);
-  byId("hasEpisodes").value = "yes";
-  byId("episodeMode").value = "new";
-  byId("selectedOldStoryId").value = "";
-  byId("firstEpisodeTitle").value = "";
-  byId("firstEpisodeContent").value = "";
-
+  byId("novelGenre").value = novel?.genre || ""; byId("novelVisibility").value = novel?.visibility || "public";
+  byId("novelCover").value = novel?.cover_url || ""; byId("novelCoverFile").value = ""; byId("novelDescription").value = novel?.description || "";
+  byId("episodeQuestionWrapper").classList.toggle("hidden", isEdit); byId("hasEpisodes").value = "yes"; byId("episodeMode").value = "new"; byId("selectedOldStoryId").value = ""; byId("firstEpisodeTitle").value = ""; byId("firstEpisodeContent").value = "";
   if(isEdit){
-    byId("episodeModeBox").classList.add("hidden");
-    byId("oldStoryPicker").classList.add("hidden");
-    byId("firstEpisodeFields").classList.add("hidden");
-  }else{
-    handleEpisodeChoice();
-  }
-
-  updateNovelSaveButton();
-  hideNotice("novelMessage");
-  byId("novelEditor").scrollIntoView({behavior:"smooth"});
+    byId("episodeModeBox").classList.add("hidden"); byId("oldStoryPicker").classList.add("hidden"); byId("firstEpisodeFields").classList.add("hidden");
+  }else{ handleEpisodeChoice(); }
+  updateNovelSaveButton(); hideNotice("novelMessage"); byId("novelEditor").scrollIntoView({behavior:"smooth"});
 }
 
 function updateNovelSaveButton(){
-  const isEdit = Boolean(byId("editingNovelId").value);
-  const isPublic = byId("novelVisibility").value === "public";
+  const isEdit = Boolean(byId("editingNovelId").value); const isPublic = byId("novelVisibility").value === "public";
   byId("novelSaveButton").textContent = isEdit ? "পরিবর্তন সেভ করুন" : (isPublic ? "Publish" : "Save Draft");
 }
 
 async function handleEpisodeChoice(){
   if(byId("editingNovelId").value) return;
   const yes = byId("hasEpisodes").value === "yes";
-
-  byId("episodeModeBox").classList.toggle("hidden", !yes);
-  byId("oldStoryPicker").classList.toggle("hidden", !yes || byId("episodeMode").value !== "old");
-  byId("firstEpisodeFields").classList.toggle("hidden", yes && byId("episodeMode").value === "old");
-
-  byId("firstEpisodeTitleLabel").textContent = yes ? "Episode ১-এর শিরোনাম" : "গল্পের শিরোনাম";
-  byId("firstEpisodeContentLabel").textContent = yes ? "Episode ১-এর লেখা" : "গল্পের লেখা";
-
-  if(yes && byId("episodeMode").value === "old"){
-    await loadRecentOwnStories();
-  }
+  byId("episodeModeBox").classList.toggle("hidden", !yes); byId("oldStoryPicker").classList.toggle("hidden", !yes || byId("episodeMode").value !== "old"); byId("firstEpisodeFields").classList.toggle("hidden", yes && byId("episodeMode").value === "old");
+  byId("firstEpisodeTitleLabel").textContent = yes ? "Episode ১-এর শিরোনাম" : "গল্পের শিরোনাম"; byId("firstEpisodeContentLabel").textContent = yes ? "Episode ১-এর লেখা" : "গল্পের লেখা";
+  if(yes && byId("episodeMode").value === "old"){ await loadRecentOwnStories(); }
 }
 
 async function handleEpisodeMode(){
   const old = byId("episodeMode").value === "old";
-  byId("oldStoryPicker").classList.toggle("hidden", !old);
-  byId("firstEpisodeFields").classList.toggle("hidden", old);
+  byId("oldStoryPicker").classList.toggle("hidden", !old); byId("firstEpisodeFields").classList.toggle("hidden", old);
   if(old) await loadRecentOwnStories();
 }
 
 async function renderOwnStoryChoices(rows, targetId){
-  const target = byId(targetId);
-  target.innerHTML = "";
-  if(!rows || rows.length === 0){
-    target.textContent = "আপনার নিজের কোনো গল্প পাওয়া যায়নি।";
-    return;
-  }
+  const target = byId(targetId); target.innerHTML = "";
+  if(!rows || rows.length === 0){ target.textContent = "আপনার নিজের কোনো গল্প পাওয়া যায়নি।"; return; }
   rows.forEach(novel => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "small-btn";
-    button.style.margin = "5px";
-    button.textContent = novel.title;
+    const button = document.createElement("button"); button.type = "button"; button.className = "small-btn"; button.style.margin = "5px"; button.textContent = novel.title;
     button.onclick = async () => {
-      byId("selectedOldStoryId").value = novel.id;
-      closeNovelForm();
-      await openChapterEditor({id:novel.id, title:novel.title});
+      byId("selectedOldStoryId").value = novel.id; closeNovelForm(); await openChapterEditor({id:novel.id, title:novel.title});
     };
     target.appendChild(button);
   });
 }
 
 async function loadRecentOwnStories(){
-  const target = byId("recentStorySuggestions");
-  target.textContent = "গল্প লোড হচ্ছে...";
+  const target = byId("recentStorySuggestions"); target.textContent = "গল্প লোড হচ্ছে...";
   const {data:{user}} = await supabaseClient.auth.getUser();
   if(!user){target.textContent = "আগে Login করুন।"; return;}
-
-  const {data, error} = await supabaseClient
-    .from("novels")
-    .select("id,title,created_at")
-    .eq("author_id", user.id)
-    .order("created_at", {ascending:false})
-    .limit(3);
-
+  const {data, error} = await supabaseClient.from("novels").select("id,title,created_at").eq("author_id", user.id).order("created_at", {ascending:false}).limit(3);
   if(error){target.textContent = "গল্প লোড হয়নি: " + error.message; return;}
   await renderOwnStoryChoices(data, "recentStorySuggestions");
 }
 
 async function searchOwnStories(){
-  const query = byId("oldStorySearch").value.trim();
-  const target = byId("oldStorySearchResults");
+  const query = byId("oldStorySearch").value.trim(); const target = byId("oldStorySearchResults");
   if(query.length < 2){target.textContent = "কমপক্ষে ২টি অক্ষর লিখুন।"; return;}
-
-  const {data:{user}} = await supabaseClient.auth.getUser();
-  if(!user) return;
-
-  const {data, error} = await supabaseClient
-    .from("novels")
-    .select("id,title,created_at")
-    .eq("author_id", user.id)
-    .ilike("title", "%" + query + "%")
-    .order("created_at", {ascending:false})
-    .limit(20);
-
+  const {data:{user}} = await supabaseClient.auth.getUser(); if(!user) return;
+  const {data, error} = await supabaseClient.from("novels").select("id,title,created_at").eq("author_id", user.id).ilike("title", "%" + query + "%").order("created_at", {ascending:false}).limit(20);
   if(error){target.textContent = "সার্চ করা যায়নি: " + error.message; return;}
   await renderOwnStoryChoices(data, "oldStorySearchResults");
 }
 
 function closeNovelForm(){ byId("novelEditor").classList.add("hidden"); }
-  async function saveNovel(){
-  const title = byId("novelTitle").value.trim();
-  const genre = byId("novelGenre").value.trim();
-  const description = byId("novelDescription").value.trim();
-  const cover = byId("novelCover").value.trim();
-  const editId = byId("editingNovelId").value;
-  const visibility = byId("novelVisibility").value;
-  const hasEpisodes = byId("hasEpisodes").value === "yes";
-  const oldMode = !editId && hasEpisodes && byId("episodeMode").value === "old";
-  const firstTitle = byId("firstEpisodeTitle").value.trim();
-  const firstContent = byId("firstEpisodeContent").value.trim();
 
-  if(oldMode){
-    showNotice("novelMessage","উপরের তালিকা থেকে পুরোনো গল্প বেছে অধ্যায় যোগ করুন।","error");
-    return;
-  }
-  if(!title){
-    showNotice("novelMessage","উপন্যাসের নাম লিখুন।","error");
-    return;
-  }
-  if(!genre){
-    showNotice("novelMessage","গল্পের বিভাগ নির্বাচন করুন।","error");
-    return;
-  }
-  if(!editId && (!firstTitle || !firstContent)){
-    showNotice("novelMessage","গল্পের প্রথম অধ্যায়ের শিরোনাম ও লেখা পূরণ করুন।","error");
-    return;
-  }
-  if(cover && !/^https?:\/\//i.test(cover)){
-    showNotice("novelMessage","সঠিক কভার URL দিন।","error");
-    return;
-  }
-
-  const {data:{user}, error:userError} = await supabaseClient.auth.getUser();
-  if(userError || !user){
-    showNotice("novelMessage","আবার Login করুন।","error");
-    return;
-  }
-
-  const saveBtn = byId("novelSaveButton");
-  saveBtn.disabled = true;
-
+async function saveNovel(){
+  const title = byId("novelTitle").value.trim(); const genre = byId("novelGenre").value.trim(); const description = byId("novelDescription").value.trim(); const cover = byId("novelCover").value.trim(); const editId = byId("editingNovelId").value; const visibility = byId("novelVisibility").value; const hasEpisodes = byId("hasEpisodes").value === "yes"; const oldMode = !editId && hasEpisodes && byId("episodeMode").value === "old"; const firstTitle = byId("firstEpisodeTitle").value.trim(); const firstContent = byId("firstEpisodeContent").value.trim();
+  if(oldMode){ showNotice("novelMessage","উপরের তালিকা থেকে পুরোনো গল্প বেছে অধ্যায় যোগ করুন।","error"); return; }
+  if(!title){ showNotice("novelMessage","উপন্যাসের নাম লিখুন।","error"); return; }
+  if(!genre){ showNotice("novelMessage","গল্পের বিভাগ নির্বাচন করুন।","error"); return; }
+  if(!editId && (!firstTitle || !firstContent)){ showNotice("novelMessage","গল্পের প্রথম অধ্যায়ের শিরোনাম ও লেখা পূরণ করুন।","error"); return; }
+  if(cover && !/^https?:\/\//i.test(cover)){ showNotice("novelMessage","সঠিক কভার URL দিন।","error"); return; }
+  const {data:{user}, error:userError} = await supabaseClient.auth.getUser(); if(userError || !user){ showNotice("novelMessage","আবার Login করুন।","error"); return; }
+  const saveBtn = byId("novelSaveButton"); saveBtn.disabled = true;
   try{
     let finalCoverUrl = cover || null;
     const coverFile = byId("novelCoverFile")?.files?.[0];
     if(coverFile){
-      const ext = coverFile.name.split(".").pop();
-      const path = user.id + "/" + Date.now() + "." + ext;
-      const {data:uploadData, error:uploadError} = await supabaseClient.storage
-        .from("novel-covers").upload(path, coverFile);
-      if(uploadError) throw uploadError;
-      const {data:publicData} = supabaseClient.storage
-        .from("novel-covers").getPublicUrl(uploadData.path);
-      finalCoverUrl = publicData.publicUrl;
+      const ext = coverFile.name.split(".").pop(); const path = user.id + "/" + Date.now() + "." + ext;
+      const {data:uploadData, error:uploadError} = await supabaseClient.storage.from("novel-covers").upload(path, coverFile); if(uploadError) throw uploadError;
+      const {data:publicData} = supabaseClient.storage.from("novel-covers").getPublicUrl(uploadData.path); finalCoverUrl = publicData.publicUrl;
     }
-
-    const publishNow = visibility === "public";
-    const payload = {title, genre, description, cover_url:finalCoverUrl, visibility};
-
+    const publishNow = visibility === "public"; const payload = {title, genre, description, cover_url:finalCoverUrl, visibility};
     if(editId){
-      const {error} = await supabaseClient
-        .from("novels")
-        .update({...payload, updated_at:new Date().toISOString()})
-        .eq("id", editId)
-        .eq("author_id", user.id);
+      const {error} = await supabaseClient.from("novels").update({...payload, updated_at:new Date().toISOString()}).eq("id", editId).eq("author_id", user.id);
       if(error) throw error;
       alert("উপন্যাসের পরিবর্তন সেভ হয়েছে।");
     }else{
       const slug = title.toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]+/gi, "-").replace(/^-|-$/g, "") + "-" + Date.now().toString(36);
-      const {data:novel, error:novelError} = await supabaseClient
-        .from("novels")
-        .insert({
-          ...payload,
-          slug,
-          author_id: user.id,
-          status: publishNow ? "published" : "draft",
-          published_at: publishNow ? new Date().toISOString() : null
-        })
-        .select("id")
-        .single();
+      const {data:novel, error:novelError} = await supabaseClient.from("novels").insert({ ...payload, slug, author_id: user.id, status: publishNow ? "published" : "draft", published_at: publishNow ? new Date().toISOString() : null }).select("id").single();
       if(novelError) throw novelError;
-
-      const {error:chapterError} = await supabaseClient
-        .from("chapters")
-        .insert({
-          novel_id: novel.id,
-          author_id: user.id,
-          chapter_number: 1,
-          title: firstTitle,
-          content: firstContent,
-          status: publishNow ? "published" : "draft"
-        });
-
-      if(chapterError){
-        await supabaseClient.from("novels").update({status:"draft"}).eq("id", novel.id).eq("author_id", user.id);
-        throw chapterError;
-      }
+      const {error:chapterError} = await supabaseClient.from("chapters").insert({ novel_id: novel.id, author_id: user.id, chapter_number: 1, title: firstTitle, content: firstContent, status: publishNow ? "published" : "draft" });
+      if(chapterError){ await supabaseClient.from("novels").update({status:"draft"}).eq("id", novel.id).eq("author_id", user.id); throw chapterError; }
       alert(publishNow ? "গল্প ও প্রথম Episode প্রকাশিত হয়েছে।" : "গল্প ও প্রথম Episode Draft হিসেবে সেভ হয়েছে।");
     }
-
-    closeNovelForm();
-    await loadMyNovels();
-    await loadPublicNovels();
-  }catch(err){
-    showNotice("novelMessage","সমস্যা: " + err.message, "error");
-  }finally{
-    saveBtn.disabled = false;
-  }
+    closeNovelForm(); await loadMyNovels(); await loadPublicNovels();
+  }catch(err){ showNotice("novelMessage","সমস্যা: " + err.message, "error"); }
+  finally{ saveBtn.disabled = false; }
 }
 
 async function loadMyNovels(){
-  const area = byId("myNovels");
-  area.textContent = "আপনার উপন্যাস লোড হচ্ছে...";
-  const {data:{user}, error:userError} = await supabaseClient.auth.getUser();
-  if(userError || !user){area.textContent = "আবার Login করুন।"; return;}
-
-  const {data, error} = await supabaseClient
-    .from("novels")
-    .select("id,title,genre,description,cover_url,status,visibility,views,created_at")
-    .eq("author_id", user.id)
-    .order("created_at", {ascending:false});
-
+  const area = byId("myNovels"); area.textContent = "আপনার উপন্যাস লোড হচ্ছে...";
+  const {data:{user}, error:userError} = await supabaseClient.auth.getUser(); if(userError || !user){area.textContent = "আবার Login করুন।"; return;}
+  const {data, error} = await supabaseClient.from("novels").select("id,title,genre,description,cover_url,status,visibility,views,created_at").eq("author_id", user.id).order("created_at", {ascending:false});
   if(error){area.textContent = "উপন্যাস লোড করা যায়নি: " + error.message; return;}
-  if(!data?.length){
-    area.innerHTML = '<div class="empty">এখনও কোনো উপন্যাস নেই। “নতুন উপন্যাস” বাটনে চাপুন।</div>';
-    return;
-  }
-
+  if(!data?.length){ area.innerHTML = '<div class="empty">এখনও কোনো উপন্যাস নেই। “নতুন উপন্যাস” বাটনে চাপুন।</div>'; return; }
   area.innerHTML = "<h3>আমার উপন্যাস (" + data.length + ")</h3>";
   data.forEach(n => {
-    const row = document.createElement("div");
-    row.className = "novel-row";
-    const h = document.createElement("h3");
-    h.textContent = n.title;
-    const p = document.createElement("p");
-    p.textContent = (n.genre || "ধরন নেই") + " • " + (n.status === "published" ? "Published" : "Draft") + " • " + (n.visibility === "private" ? "Private" : "Public") + " • " + (n.views || 0) + " পাঠ";
-
-    const actions = document.createElement("div");
-    actions.className = "row-actions";
-
-    const readBtn = document.createElement("button");
-    readBtn.className = "small-btn";
-    readBtn.textContent = "পড়ুন";
-    readBtn.onclick = () => openNovel(n.id);
-
-    const edit = document.createElement("button");
-    edit.className = "small-btn";
-    edit.textContent = "Edit";
-    edit.onclick = () => openNovelForm(n);
-
-    const chapters = document.createElement("button");
-    chapters.className = "small-btn";
-    chapters.textContent = "+ অধ্যায়";
-    chapters.onclick = () => openChapterEditor(n);
-
-    const publish = document.createElement("button");
-    publish.className = "small-btn";
-    publish.textContent = n.status === "published" ? "Unpublish" : "Publish";
-    publish.onclick = () => toggleNovelPublish(n.id, n.status);
-
-    const del = document.createElement("button");
-    del.className = "small-btn";
-    del.textContent = "Delete";
-    del.onclick = () => deleteNovel(n.id, n.title);
-
-    actions.append(readBtn, edit, chapters, publish, del);
-    row.append(h, p, actions);
-    area.appendChild(row);
+    const row = document.createElement("div"); row.className = "novel-row";
+    const h = document.createElement("h3"); h.textContent = n.title;
+    const p = document.createElement("p"); p.textContent = (n.genre || "ধরন নেই") + " • " + (n.status === "published" ? "Published" : "Draft") + " • " + (n.visibility === "private" ? "Private" : "Public") + " • " + (n.views || 0) + " পাঠ";
+    const actions = document.createElement("div"); actions.className = "row-actions";
+    const readBtn = document.createElement("button"); readBtn.className = "small-btn"; readBtn.textContent = "পড়ুন"; readBtn.onclick = () => openNovel(n.id);
+    const edit = document.createElement("button"); edit.className = "small-btn"; edit.textContent = "Edit"; edit.onclick = () => openNovelForm(n);
+    const chapters = document.createElement("button"); chapters.className = "small-btn"; chapters.textContent = "+ অধ্যায়"; chapters.onclick = () => openChapterEditor(n);
+    const publish = document.createElement("button"); publish.className = "small-btn"; publish.textContent = n.status === "published" ? "Unpublish" : "Publish"; publish.onclick = () => toggleNovelPublish(n.id, n.status);
+    const del = document.createElement("button"); del.className = "small-btn"; del.textContent = "Delete"; del.onclick = () => deleteNovel(n.id, n.title);
+    actions.append(readBtn, edit, chapters, publish, del); row.append(h, p, actions); area.appendChild(row);
   });
 }
 
 async function openChapterEditor(novel){
   const box = byId("chapterEditorBox");
-  box.classList.remove("hidden");
-  box.innerHTML = "<h3>অধ্যায় ব্যবস্থাপনা: " + escapeHTML(novel.title) + "</h3><p class='notice'>অধ্যায় লোড হচ্ছে...</p>";
-  box.scrollIntoView({behavior:"smooth"});
-
-  const {data:chapters, error} = await supabaseClient
-    .from("chapters")
-    .select("id,chapter_number,title,content,status")
-    .eq("novel_id", novel.id)
-    .order("chapter_number", {ascending:true});
-
-  if(error){
-    box.innerHTML = "<div class='notice error'>অধ্যায় লোড হয়নি: " + escapeHTML(error.message) + "</div>";
-    return;
-  }
-
-  const list = chapters || [];
-  const nextNum = list.length ? Math.max(...list.map(c => Number(c.chapter_number) || 0)) + 1 : 1;
-
+  box.classList.remove("hidden"); box.innerHTML = "<h3>অধ্যায় ব্যবস্থাপনা: " + escapeHTML(novel.title) + "</h3><p class='notice'>অধ্যায় লোড হচ্ছে...</p>"; box.scrollIntoView({behavior:"smooth"});
+  const {data:chapters, error} = await supabaseClient.from("chapters").select("id,chapter_number,title,content,status").eq("novel_id", novel.id).order("chapter_number", {ascending:true});
+  if(error){ box.innerHTML = "<div class='notice error'>অধ্যায় লোড হয়নি: " + escapeHTML(error.message) + "</div>"; return; }
+  const list = chapters || []; const nextNum = list.length ? Math.max(...list.map(c => Number(c.chapter_number) || 0)) + 1 : 1;
   box.innerHTML = `
     <h3>অধ্যায় যুক্ত করুন — ${escapeHTML(novel.title)}</h3>
     <p style="color:var(--muted);margin-bottom:10px">বিদ্যমান অধ্যায়: ${list.length ? list.map(c => "পর্ব " + c.chapter_number).join(", ") : "নেই"}</p>
@@ -1817,93 +1228,38 @@ async function openChapterEditor(novel){
     <label>অধ্যায়ের লেখা</label>
     <textarea id="newChapterContent" class="field" rows="7" placeholder="অধ্যায়ের সম্পূর্ণ লেখা..."></textarea>
     <label>অবস্থা</label>
-    <select id="newChapterStatus" class="field">
-      <option value="published">Published (সরাসরি প্রকাশ)</option>
-      <option value="draft">Draft (খসড়া)</option>
-    </select>
-    <div class="dashboard-actions">
-      <button id="saveChapterBtn" class="btn dark">অধ্যায় সেভ করুন</button>
-      <button id="closeChapterBtn" class="btn light">বন্ধ করুন</button>
-    </div>
+    <select id="newChapterStatus" class="field"><option value="published">Published (সরাসরি প্রকাশ)</option><option value="draft">Draft (খসড়া)</option></select>
+    <div class="dashboard-actions"><button id="saveChapterBtn" class="btn dark">অধ্যায় সেভ করুন</button><button id="closeChapterBtn" class="btn light">বন্ধ করুন</button></div>
     <div id="chapterEditorMsg" class="notice hidden"></div>
   `;
-
   byId("closeChapterBtn").onclick = () => box.classList.add("hidden");
   byId("saveChapterBtn").onclick = async () => {
-    const num = parseInt(byId("newChapterNumber").value, 10);
-    const title = byId("newChapterTitle").value.trim();
-    const content = byId("newChapterContent").value.trim();
-    const status = byId("newChapterStatus").value;
-
-    if(!num || num < 1 || !title || !content){
-      showNotice("chapterEditorMsg","অধ্যায়ের নম্বর, শিরোনাম এবং লেখা পূরণ করুন।","error");
-      return;
-    }
-
-    const btn = byId("saveChapterBtn");
-    btn.disabled = true;
-    btn.textContent = "সেভ হচ্ছে...";
+    const num = parseInt(byId("newChapterNumber").value, 10); const title = byId("newChapterTitle").value.trim(); const content = byId("newChapterContent").value.trim(); const status = byId("newChapterStatus").value;
+    if(!num || num < 1 || !title || !content){ showNotice("chapterEditorMsg","অধ্যায়ের নম্বর, শিরোনাম এবং লেখা পূরণ করুন।","error"); return; }
+    const btn = byId("saveChapterBtn"); btn.disabled = true; btn.textContent = "সেভ হচ্ছে...";
     try{
-      const {data:{user}} = await supabaseClient.auth.getUser();
-      if(!user) throw new Error("আগে Login করুন।");
-      const {error:insErr} = await supabaseClient.from("chapters").insert({
-        novel_id: novel.id,
-        author_id: user.id,
-        chapter_number: num,
-        title,
-        content,
-        status
-      });
+      const {data:{user}} = await supabaseClient.auth.getUser(); if(!user) throw new Error("আগে Login করুন।");
+      const {error:insErr} = await supabaseClient.from("chapters").insert({ novel_id: novel.id, author_id: user.id, chapter_number: num, title, content, status });
       if(insErr) throw insErr;
-
       await supabaseClient.from("novels").update({updated_at:new Date().toISOString()}).eq("id", novel.id).eq("author_id", user.id);
-      alert("পর্ব " + num + " সফলভাবে সেভ হয়েছে!");
-      box.classList.add("hidden");
-      await loadMyNovels();
-      await loadPublicNovels();
-    }catch(err){
-      showNotice("chapterEditorMsg","সেভ হয়নি: " + err.message, "error");
-    }finally{
-      btn.disabled = false;
-      btn.textContent = "অধ্যায় সেভ করুন";
-    }
+      alert("পর্ব " + num + " সফলভাবে সেভ হয়েছে!"); box.classList.add("hidden"); await loadMyNovels(); await loadPublicNovels();
+    }catch(err){ showNotice("chapterEditorMsg","সেভ হয়নি: " + err.message, "error"); }
+    finally{ btn.disabled = false; btn.textContent = "অধ্যায় সেভ করুন"; }
   };
 }
 
 async function toggleNovelPublish(id, status){
   const next = status === "published" ? "draft" : "published";
   if(next === "published"){
-    const {data:chapterRows, error:countError} = await supabaseClient
-      .from("chapters")
-      .select("id")
-      .eq("novel_id", id);
-
-    if(countError){
-      alert("অধ্যায় যাচাই করা যায়নি: " + countError.message);
-      return;
-    }
-    if(!chapterRows || chapterRows.length === 0){
-      alert("প্রকাশ করার আগে অন্তত একটি অধ্যায় যোগ করুন।");
-      return;
-    }
+    const {data:chapterRows, error:countError} = await supabaseClient.from("chapters").select("id").eq("novel_id", id);
+    if(countError){ alert("অধ্যায় যাচাই করা যায়নি: " + countError.message); return; }
+    if(!chapterRows || chapterRows.length === 0){ alert("প্রকাশ করার আগে অন্তত একটি অধ্যায় যোগ করুন।"); return; }
   }
-
   const updateData = {status: next, updated_at: new Date().toISOString()};
   if(next === "published") updateData.published_at = new Date().toISOString();
-
-  const {error} = await supabaseClient
-    .from("novels")
-    .update(updateData)
-    .eq("id", id)
-    .eq("author_id", currentUser.id);
-
-  if(error){
-    alert("অবস্থা পরিবর্তন করা যায়নি: " + error.message);
-    return;
-  }
-
-  await loadMyNovels();
-  await loadPublicNovels();
+  const {error} = await supabaseClient.from("novels").update(updateData).eq("id", id).eq("author_id", currentUser.id);
+  if(error){ alert("অবস্থা পরিবর্তন করা যায়নি: " + error.message); return; }
+  await loadMyNovels(); await loadPublicNovels();
 }
 
 async function deleteNovel(id, title="এই উপন্যাস"){
@@ -1912,21 +1268,13 @@ async function deleteNovel(id, title="এই উপন্যাস"){
     await supabaseClient.from("chapters").delete().eq("novel_id", id).eq("author_id", currentUser.id);
     const {error} = await supabaseClient.from("novels").delete().eq("id", id).eq("author_id", currentUser.id);
     if(error) throw error;
-    alert("উপন্যাসটি মুছে ফেলা হয়েছে।");
-    await loadMyNovels();
-    await loadPublicNovels();
-  }catch(err){
-    alert("মুছে ফেলা যায়নি: " + err.message);
-  }
+    alert("উপন্যাসটি মুছে ফেলা হয়েছে।"); await loadMyNovels(); await loadPublicNovels();
+  }catch(err){ alert("মুছে ফেলা যায়নি: " + err.message); }
 }
 
 function openAuthorProfile(authorId){
-  if(!authorId){
-    alert("এই লেখকের প্রোফাইল তথ্য পাওয়া যায়নি।");
-    return;
-  }
-  viewingAuthorId = authorId;
-  showPage("profile");
+  if(!authorId){ alert("এই লেখকের প্রোফাইল তথ্য পাওয়া যায়নি।"); return; }
+  viewingAuthorId = authorId; showPage("profile");
 }
 
 async function renderProfile(){
@@ -1937,10 +1285,7 @@ async function renderProfile(){
     logoutBtn?.classList.add("hidden");
     info.innerHTML = "<p class='notice'>লেখকের প্রকাশিত গল্প লোড হচ্ছে...</p>";
     const authorNovels = allNovels.filter(n => n.author_id === viewingAuthorId);
-    if(!authorNovels.length){
-      info.innerHTML = "<p class='empty'>এই লেখকের কোনো প্রকাশিত উপন্যাস পাওয়া যায়নি।</p>";
-      return;
-    }
+    if(!authorNovels.length){ info.innerHTML = "<p class='empty'>এই লেখকের কোনো প্রকাশিত উপন্যাস পাওয়া যায়নি।</p>"; return; }
     info.innerHTML = `<h3>লেখকের প্রকাশিত উপন্যাস (${authorNovels.length})</h3><div class="book-grid" style="margin-top:12px">${authorNovels.map(bookCard).join("")}</div>`;
     return;
   }
@@ -1951,121 +1296,7 @@ async function renderProfile(){
     return;
   }
 
-let golpiraCurrentChapters = [];
-let golpiraCurrentIndex = 0;
-
-function golpiraEscape(value) {
-  return String(value ?? "").replace(/[&<>"']/g, ch => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[ch]));
-}
-
-async function openGolpiraReader(novelId) {
-  const reader = document.getElementById("golpiraReader");
-  const body = document.getElementById("golpiraReaderBody");
-
-  reader.style.display = "block";
-  document.body.style.overflow = "hidden";
-  body.textContent = "গল্প লোড হচ্ছে...";
-
-  try {
-    const { data: novel, error: novelError } =
-      await supabaseClient
-        .from("novels")
-        .select("id,title,author_id,description,cover_url,genre,status")
-        .eq("id", novelId)
-        .eq("status", "published")
-        .single();
-
-    if (novelError) throw novelError;
-
-    const { data: chapters, error: chapterError } =
-      await supabaseClient
-        .from("chapters")
-        .select("id,chapter_number,title,content,status")
-        .eq("novel_id", novelId)
-        .eq("status", "published")
-        .order("chapter_number", { ascending: true });
-
-    if (chapterError) throw chapterError;
-
-    golpiraCurrentChapters = chapters || [];
-    golpiraCurrentIndex = 0;
-
-    body.innerHTML = `
-      <div style="text-align:center">
-        ${novel.cover_url ? `
-          <img class="reader-cover"
-            src="${golpiraEscape(novel.cover_url)}"
-            alt="${golpiraEscape(novel.title)}">
-        ` : ""}
-        <h2>${golpiraEscape(novel.title)}</h2>
-        <p>${golpiraEscape(novel.description || "")}</p>
-      </div>
-
-      <h3>গল্পের পর্বসমূহ</h3>
-      <div class="reader-chapters" id="golpiraChapterList">
-        ${golpiraCurrentChapters.length
-          ? golpiraCurrentChapters.map((ch, i) => `
-            <button onclick="showGolpiraChapter(${i})">
-              পর্ব ${golpiraEscape(ch.chapter_number)}
-              — ${golpiraEscape(ch.title || "")}
-            </button>
-          `).join("")
-          : "<p>এই গল্পের কোনো প্রকাশিত অধ্যায় এখনো নেই।</p>"
-        }
-      </div>
-
-      <div id="golpiraChapterContent"></div>
-    `;
-
-    if (golpiraCurrentChapters.length) {
-      showGolpiraChapter(0);
-    }
-
-  } catch (error) {
-    console.error("Reader Error:", error);
-    body.textContent =
-      "গল্প লোড করা যায়নি: " + (error.message || "Unknown error");
-  }
-}
-
-function showGolpiraChapter(index) {
-  if (index < 0 || index >= golpiraCurrentChapters.length) return;
-
-  golpiraCurrentIndex = index;
-  const chapter = golpiraCurrentChapters[index];
-  const content = document.getElementById("golpiraChapterContent");
-
-  content.innerHTML = `
-    <hr>
-    <h2>${golpiraEscape(chapter.title || "পর্ব " + chapter.chapter_number)}</h2>
-    <div class="reader-content"></div>
-    <div class="reader-nav">
-      <button onclick="showGolpiraChapter(${index - 1})"
-        ${index === 0 ? "disabled" : ""}>আগের পর্ব</button>
-      <button onclick="showGolpiraChapter(${index + 1})"
-        ${index === golpiraCurrentChapters.length - 1 ? "disabled" : ""}>
-        পরের পর্ব
-      </button>
-    </div>
-  `;
-
-  content.querySelector(".reader-content").textContent =
-    chapter.content || "এই অধ্যায়ের লেখা পাওয়া যায়নি।";
-
-  content.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-function closeGolpiraReader() {
-  document.getElementById("golpiraReader").style.display = "none";
-  document.body.style.overflow = "";
-}
-    logoutBtn?.classList.remove("hidden");
+  logoutBtn?.classList.remove("hidden");
   const name = currentUser.user_metadata?.display_name || "GolpoVerse লেখক";
   const role = currentProfile?.role || "writer";
   info.innerHTML = `
@@ -2075,111 +1306,122 @@ function closeGolpiraReader() {
   `;
 }
 
+// ====== গল্প রিডার ফাংশনগুলো (গ্লোবাল) ======
+let golpiraCurrentChapters = [];
+let golpiraCurrentIndex = 0;
+
+function golpiraEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
+}
+
+async function openGolpiraReader(novelId) {
+  const reader = document.getElementById("golpiraReader");
+  const body = document.getElementById("golpiraReaderBody");
+  reader.style.display = "block";
+  document.body.style.overflow = "hidden";
+  body.textContent = "গল্প লোড হচ্ছে...";
+
+  try {
+    const { data: novel, error: novelError } = await supabaseClient.from("novels").select("id,title,author_id,description,cover_url,genre,status").eq("id", novelId).eq("status", "published").single();
+    if (novelError) throw novelError;
+    const { data: chapters, error: chapterError } = await supabaseClient.from("chapters").select("id,chapter_number,title,content,status").eq("novel_id", novelId).eq("status", "published").order("chapter_number", { ascending: true });
+    if (chapterError) throw chapterError;
+
+    golpiraCurrentChapters = chapters || [];
+    golpiraCurrentIndex = 0;
+
+    body.innerHTML = `
+      <div style="text-align:center">
+        ${novel.cover_url ? `<img class="reader-cover" src="${golpiraEscape(novel.cover_url)}" alt="${golpiraEscape(novel.title)}">` : ""}
+        <h2>${golpiraEscape(novel.title)}</h2>
+        <p>${golpiraEscape(novel.description || "")}</p>
+      </div>
+      <h3>গল্পের পর্বসমূহ</h3>
+      <div class="reader-chapters" id="golpiraChapterList">
+        ${golpiraCurrentChapters.length ? golpiraCurrentChapters.map((ch, i) => `<button onclick="showGolpiraChapter(${i})">পর্ব ${golpiraEscape(ch.chapter_number)} — ${golpiraEscape(ch.title || "")}</button>`).join("") : "<p>এই গল্পের কোনো প্রকাশিত অধ্যায় এখনো নেই।</p>"}
+      </div>
+      <div id="golpiraChapterContent"></div>
+    `;
+
+    if (golpiraCurrentChapters.length) { showGolpiraChapter(0); }
+  } catch (error) {
+    console.error("Reader Error:", error);
+    body.textContent = "গল্প লোড করা যায়নি: " + (error.message || "Unknown error");
+  }
+}
+
+function showGolpiraChapter(index) {
+  if (index < 0 || index >= golpiraCurrentChapters.length) return;
+  golpiraCurrentIndex = index;
+  const chapter = golpiraCurrentChapters[index];
+  const content = document.getElementById("golpiraChapterContent");
+
+  content.innerHTML = `
+    <hr>
+    <h2>${golpiraEscape(chapter.title || "পর্ব " + chapter.chapter_number)}</h2>
+    <div class="reader-content"></div>
+    <div class="reader-nav">
+      <button onclick="showGolpiraChapter(${index - 1})" ${index === 0 ? "disabled" : ""}>আগের পর্ব</button>
+      <button onclick="showGolpiraChapter(${index + 1})" ${index === golpiraCurrentChapters.length - 1 ? "disabled" : ""}>পরের পর্ব</button>
+    </div>
+  `;
+
+  content.querySelector(".reader-content").textContent = chapter.content || "এই অধ্যায়ের লেখা পাওয়া যায়নি।";
+  content.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function closeGolpiraReader() {
+  document.getElementById("golpiraReader").style.display = "none";
+  document.body.style.overflow = "";
+}
+
+// Init
 document.addEventListener("DOMContentLoaded", async () => {
   try{
     if(window.supabase && typeof window.supabase.createClient === "function"){
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
       supabaseClient.auth.onAuthStateChange((event, session) => {
         if(event === "PASSWORD_RECOVERY"){
-          showPage("writer");
-          byId("authPanel").classList.remove("hidden");
-          byId("loginForm").classList.add("hidden");
-          byId("signupForm").classList.add("hidden");
-          byId("passwordResetForm").classList.remove("hidden");
+          showPage("writer"); byId("authPanel").classList.remove("hidden"); byId("loginForm").classList.add("hidden"); byId("signupForm").classList.add("hidden"); byId("passwordResetForm").classList.remove("hidden");
         }
         currentUser = session?.user || null;
       });
     }
-  }catch(e){
-    console.error("Supabase init error:", e);
-  }
-
-  await loadPublicNovels();
-  await restoreSession();
+  }catch(e){ console.error("Supabase init error:", e); }
+  await loadPublicNovels(); await restoreSession();
 });
   
 // ===== GOLPOVERSE AI CHAT =====
 document.addEventListener("DOMContentLoaded", () => {
   const box = document.createElement("div");
-
   box.innerHTML = `
-    <button id="gvAiOpen" style="
-      position:fixed;bottom:20px;right:16px;z-index:9999;
-      background:#6846d9;color:white;border:0;border-radius:30px;
-      padding:13px 20px;font-weight:bold;">
-      ✨ GolpoVerse AI
-    </button>
-
-    <div id="gvAiPanel" style="
-      display:none;position:fixed;bottom:75px;right:12px;
-      width:min(350px,calc(100vw - 24px));height:430px;
-      background:white;color:#222;z-index:9999;
-      border:1px solid #ddd;border-radius:14px;
-      padding:12px;box-shadow:0 4px 20px #0003;">
-
-      <div style="display:flex;justify-content:space-between">
-        <b>✨ GolpoVerse AI</b>
-        <button id="gvAiClose">✕</button>
-      </div>
-
+    <button id="gvAiOpen" style="position:fixed;bottom:20px;right:16px;z-index:9999;background:#6846d9;color:white;border:0;border-radius:30px;padding:13px 20px;font-weight:bold;">✨ GolpoVerse AI</button>
+    <div id="gvAiPanel" style="display:none;position:fixed;bottom:75px;right:12px;width:min(350px,calc(100vw - 24px));height:430px;background:white;color:#222;z-index:9999;border:1px solid #ddd;border-radius:14px;padding:12px;box-shadow:0 4px 20px #0003;">
+      <div style="display:flex;justify-content:space-between"><b>✨ GolpoVerse AI</b><button id="gvAiClose">✕</button></div>
       <p id="gvAiCredits">Credit লোড হচ্ছে...</p>
-      <div id="gvAiMessages" style="
-        height:290px;overflow:auto;border:1px solid #eee;
-        padding:8px;margin:8px 0;"></div>
-
-      <textarea id="gvAiInput" placeholder="আপনার প্রশ্ন লিখুন..."
-        style="width:100%;height:48px;"></textarea>
-      <button id="gvAiSend" style="
-        width:100%;padding:10px;background:#6846d9;
-        color:white;border:0;border-radius:8px;">
-        Send
-      </button>
+      <div id="gvAiMessages" style="height:290px;overflow:auto;border:1px solid #eee;padding:8px;margin:8px 0;"></div>
+      <textarea id="gvAiInput" placeholder="আপনার প্রশ্ন লিখুন..." style="width:100%;height:48px;"></textarea>
+      <button id="gvAiSend" style="width:100%;padding:10px;background:#6846d9;color:white;border:0;border-radius:8px;">Send</button>
     </div>
   `;
-
   document.body.appendChild(box);
 
   const panel = document.getElementById("gvAiPanel");
   const messages = document.getElementById("gvAiMessages");
   const credits = document.getElementById("gvAiCredits");
 
-  document.getElementById("gvAiOpen").onclick = async () => {
-    panel.style.display = "block";
-    await gvAiRefreshCredits();
-  };
-
-  document.getElementById("gvAiClose").onclick = () => {
-    panel.style.display = "none";
-  };
+  document.getElementById("gvAiOpen").onclick = async () => { panel.style.display = "block"; await gvAiRefreshCredits(); };
+  document.getElementById("gvAiClose").onclick = () => { panel.style.display = "none"; };
 
   async function gvAiRefreshCredits() {
-    const { data: sessionData } =
-      await supabaseClient.auth.getSession();
-
-    if (!sessionData.session) {
-      credits.textContent = "AI ব্যবহার করতে Login করুন।";
-      return;
-    }
-
-    const { data: profile } = await supabaseClient
-      .from("profiles").select("role")
-      .eq("id", sessionData.session.user.id).maybeSingle();
-
-    if (profile?.role === "admin") {
-      credits.textContent = "Credit: Unlimited (Admin)";
-      return;
-    }
-
-    const { data: wallet } = await supabaseClient
-      .from("ai_credit_wallets")
-      .select("free_credits,paid_credits")
-      .eq("user_id", sessionData.session.user.id)
-      .maybeSingle();
-
-    credits.textContent = wallet
-      ? `Free: ${wallet.free_credits} | Paid: ${wallet.paid_credits}`
-      : "Credit Wallet পাওয়া যায়নি";
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    if (!sessionData.session) { credits.textContent = "AI ব্যবহার করতে Login করুন।"; return; }
+    const { data: profile } = await supabaseClient.from("profiles").select("role").eq("id", sessionData.session.user.id).maybeSingle();
+    if (profile?.role === "admin") { credits.textContent = "Credit: Unlimited (Admin)"; return; }
+    const { data: wallet } = await supabaseClient.from("ai_credit_wallets").select("free_credits,paid_credits").eq("user_id", sessionData.session.user.id).maybeSingle();
+    credits.textContent = wallet ? `Free: ${wallet.free_credits} | Paid: ${wallet.paid_credits}` : "Credit Wallet পাওয়া যায়নি";
   }
 
   document.getElementById("gvAiSend").onclick = async () => {
@@ -2191,220 +1433,27 @@ document.addEventListener("DOMContentLoaded", () => {
     send.disabled = true;
     messages.innerHTML += `<p><b>আপনি:</b> ${golpiraEscape(message)}</p>`;
     input.value = "";
-
-    try {
-      const { data, error } =
-        await supabaseClient.functions.invoke("golpovers-ai", {
-          body: { message }
-        });
-// ===== GOLPOVERSE AI CHAT =====
-document.addEventListener("DOMContentLoaded", () => {
-  const box = document.createElement("div");
-
-  box.innerHTML = `
-    <button id="gvAiOpen" style="
-      position:fixed;bottom:20px;right:16px;z-index:9999;
-      background:#6846d9;color:white;border:0;border-radius:30px;
-      padding:13px 20px;font-weight:bold;">
-      ✨ GolpoVerse AI
-    </button>
-
-    <div id="gvAiPanel" style="
-      display:none;position:fixed;bottom:75px;right:12px;
-      width:min(350px,calc(100vw - 24px));height:430px;
-      background:white;color:#222;z-index:9999;
-      border:1px solid #ddd;border-radius:14px;
-      padding:12px;box-shadow:0 4px 20px #0003;">
-
-      <div style="display:flex;justify-content:space-between">
-        <b>✨ GolpoVerse AI</b>
-        <button id="gvAiClose">✕</button>
-      </div>
-
-      <p id="gvAiCredits">Credit লোড হচ্ছে...</p>
-      <div id="gvAiMessages" style="
-        height:290px;overflow:auto;border:1px solid #eee;
-        padding:8px;margin:8px 0;"></div>
-
-      <textarea id="gvAiInput" placeholder="আপনার প্রশ্ন লিখুন..."
-        style="width:100%;height:48px;"></textarea>
-      <button id="gvAiSend" style="
-        width:100%;padding:10px;background:#6846d9;
-        color:white;border:0;border-radius:8px;">
-        Send
-      </button>
-    </div>
-  `;
-
-  document.body.appendChild(box);
-
-  const panel = document.getElementById("gvAiPanel");
-  const messages = document.getElementById("gvAiMessages");
-  const credits = document.getElementById("gvAiCredits");
-
-  document.getElementById("gvAiOpen").onclick = async () => {
-    panel.style.display = "block";
-    await gvAiRefreshCredits();
-  };
-
-  document.getElementById("gvAiClose").onclick = () => {
-    panel.style.display = "none";
-  };
-
-  async function gvAiRefreshCredits() {
-    const { data: sessionData } = await supabaseClient.auth.getSession();
-
-    if (!sessionData.session) {
-      credits.textContent = "AI ব্যবহার করতে Login করুন।";
-      return;
-    }
-
-    const { data: profile } = await supabaseClient
-      .from("profiles").select("role")
-      .eq("id", sessionData.session.user.id).maybeSingle();
-
-    if (profile?.role === "admin") {
-      credits.textContent = "Credit: Unlimited (Admin)";
-      return;
-    }
-
-    const { data: wallet } = await supabaseClient
-      .from("ai_credit_wallets")
-      .select("free_credits,paid_credits")
-      .eq("user_id", sessionData.session.user.id)
-      .maybeSingle();
-
-    credits.textContent = wallet
-      ? `Free: ${wallet.free_credits} | Paid: ${wallet.paid_credits}`
-      : "Credit Wallet পাওয়া যায়নি";
-  }
-
-  document.getElementById("gvAiSend").onclick = async () => {
-    const input = document.getElementById("gvAiInput");
-    const message = input.value.trim();
-    if (!message) return;
-
-    const send = document.getElementById("gvAiSend");
-    send.disabled = true;
-    messages.innerHTML += `<p><b>আপনি:</b> ${escapeHTML(message)}</p>`;
-    input.value = "";
     messages.scrollTop = messages.scrollHeight;
 
     try {
-      const { data, error } = await supabaseClient.functions.invoke("golpovers-ai", {
-        body: { message }
-      });
-
+      const { data, error } = await supabaseClient.functions.invoke("golpovers-ai", { body: { message } });
       if (error) {
         let realErrorMessage = error.message;
         if (error.context && typeof error.context.json === 'function') {
-          try {
-            const errBody = await error.context.json();
-            if (errBody.error) realErrorMessage = errBody.error;
-          } catch (e) {}
+          try { const errBody = await error.context.json(); if (errBody.error) realErrorMessage = errBody.error; } catch (e) {}
         }
         throw new Error(realErrorMessage);
       }
-      
       if (!data?.success) throw new Error(data?.error || "AI Error");
-      
-      messages.innerHTML += `<p><b>AI:</b> ${escapeHTML(data.answer)}</p>`;
+      messages.innerHTML += `<p><b>AI:</b> ${golpiraEscape(data.answer)}</p>`;
       await gvAiRefreshCredits();
-
     } catch (error) {
-      messages.innerHTML += `<p style="color:red">সমস্যা: ${escapeHTML(error.message)}</p>`;
+      messages.innerHTML += `<p style="color:red">সমস্যা: ${golpiraEscape(error.message)}</p>`;
     }
-
     messages.scrollTop = messages.scrollHeight;
     send.disabled = false;
   };
 });
 </script>
-
-<style>
-#golpiraReader {
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:99999;
-  background:#fffdf8;
-  overflow-y:auto;
-  color:#182033;
-}
-#golpiraReader .reader-header {
-  position:sticky;
-  top:0;
-  background:#101629;
-  color:#fff;
-  padding:14px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-}
-#golpiraReader .reader-body {
-  max-width:760px;
-  margin:auto;
-  padding:18px;
-}
-#golpiraReader .reader-cover {
-  width:125px;
-  height:170px;
-  object-fit:cover;
-  border-radius:10px;
-}
-#golpiraReader .reader-chapters button {
-  display:block;
-  width:100%;
-  text-align:left;
-  padding:13px;
-  margin:7px 0;
-  border:1px solid #e7e0d4;
-  border-radius:9px;
-  background:#f6f2e9;
-  color:#182033;
-}
-#golpiraReader .reader-content {
-  font-size:18px;
-  line-height:2;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  margin-top:20px;
-}
-#golpiraReader .reader-nav {
-  display:flex;
-  gap:10px;
-  margin:25px 0;
-}
-#golpiraReader .reader-nav button {
-  flex:1;
-  padding:13px;
-  border:0;
-  border-radius:9px;
-  background:#101629;
-  color:white;
-}
-</style>
-
-<div id="golpiraReader">
-  <div class="reader-header">
-    <strong>GolpoVerse — গল্প পাঠ</strong>
-    <button onclick="closeGolpiraReader()"
-      style="background:#fff;color:#101629;border:0;padding:9px 15px;border-radius:8px">
-      বন্ধ করুন ✕
-    </button>
-  </div>
-  <div class="reader-body" id="golpiraReaderBody">
-    গল্প লোড হচ্ছে...
-  </div>
-</div>
-  <script>
-// ✅ GolpoVerse AI FIX
-window.golpiraEscape = function(value){
-  return String(value ?? "").replace(/[&<>"']/g, ch => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#39;"
-  }[ch]));
-};
-  </script>
 </body>
 </html>
