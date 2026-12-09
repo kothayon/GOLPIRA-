@@ -2197,10 +2197,31 @@ document.addEventListener("DOMContentLoaded", () => {
         await supabaseClient.functions.invoke("golpovers-ai", {
           body: { message }
         });
+try {
+  const { data, error } = await supabaseClient.functions.invoke("golpovers-ai", {
+    body: { message }
+  });
 
-      if (error) throw error;
-      if (!data?.success) throw new Error(data?.error || "AI Error");
+  if (error) {
+    // আসল এরর মেসেজটা বের করার কোড
+    let realErrorMessage = error.message;
+    if (error.context && typeof error.context.json === 'function') {
+      try {
+        const errBody = await error.context.json();
+        if (errBody.error) realErrorMessage = errBody.error;
+      } catch (e) {}
+    }
+    throw new Error(realErrorMessage);
+  }
+  
+  if (!data?.success) throw new Error(data?.error || "AI Error");
+  
+  messages.innerHTML += `<p><b>AI:</b> ${golpiraEscape(data.answer)}</p>`;
+  await gvAiRefreshCredits();
 
+} catch (error) {
+  messages.innerHTML += `<p style="color:red">সমস্যা: ${golpiraEscape(error.message)}</p>`;
+}
       messages.innerHTML +=
         `<p><b>AI:</b> ${golpiraEscape(data.answer)}</p>`;
       await gvAiRefreshCredits();
