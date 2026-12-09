@@ -2203,7 +2203,6 @@ try {
   });
 
   if (error) {
-    // আসল এরর মেসেজটা বের করার কোড
     let realErrorMessage = error.message;
     if (error.context && typeof error.context.json === 'function') {
       try {
@@ -2216,26 +2215,13 @@ try {
   
   if (!data?.success) throw new Error(data?.error || "AI Error");
   
+  // সফলভাবে উত্তর আসলে তবেই এটি রান হবে
   messages.innerHTML += `<p><b>AI:</b> ${golpiraEscape(data.answer)}</p>`;
   await gvAiRefreshCredits();
 
 } catch (error) {
   messages.innerHTML += `<p style="color:red">সমস্যা: ${golpiraEscape(error.message)}</p>`;
 }
-      messages.innerHTML +=
-        `<p><b>AI:</b> ${golpiraEscape(data.answer)}</p>`;
-      await gvAiRefreshCredits();
-
-    } catch (error) {
-      messages.innerHTML +=
-        `<p style="color:red">সমস্যা: ${golpiraEscape(error.message)}</p>`;
-    }
-
-    messages.scrollTop = messages.scrollHeight;
-    send.disabled = false;
-  };
-});
-
 </script>
 
 <style>
