@@ -1466,8 +1466,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const messages = document.getElementById("gvAiMessages");
   const credits = document.getElementById("gvAiCredits");
 
-  document.getElementById("gvAiOpen").onclick = async () => { panel.style.display = "flex"; await gvAiRefreshCredits(); };
-  document.getElementById("gvAiClose").onclick = () => { panel.style.display = "none"; };
+  const aiLauncher = document.getElementById("gvAiOpen");
+  aiLauncher.onclick = async () => { panel.style.display = "flex"; aiLauncher.style.display = "none"; await gvAiRefreshCredits(); };
+  document.getElementById("gvAiClose").onclick = () => { panel.style.display = "none"; aiLauncher.style.display = "block"; };
 
   async function gvAiRefreshCredits() {
     const { data: sessionData } = await supabaseClient.auth.getSession();
