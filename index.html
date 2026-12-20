@@ -1479,9 +1479,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
     }
   }catch(e){ console.error("Supabase init error:", e); }
-  await loadPublicNovels();
+  // Start role/session restoration immediately so Profile cannot render as Writer during data loading.
   authRestorePromise = restoreSession();
-  try{ await authRestorePromise; }catch(e){ console.error("Authentication restore failed:",e); }
+  try{ await Promise.all([loadPublicNovels(), authRestorePromise]); }
+  catch(e){ console.error("Initial page load failed:",e); }
   finally{ authRestoreComplete = true; }
 });
   
