@@ -681,7 +681,11 @@ async function replyContactMessage(id){
   await loadAdminMessages();
 }
 
-function showPage(page){
+async function showPage(page){
+  // Wait for Supabase to restore the saved session and role before deciding which navigation to show.
+  if(page === "profile" && authRestorePromise && !authRestoreComplete){
+    try{ await authRestorePromise; }catch(error){ console.error("Profile auth restore failed:", error); }
+  }
   const isAdmin = !!currentUser && currentProfile?.role === "admin";
   byId("adminTopNav")?.classList.toggle("hidden", !isAdmin);
   byId("navAdmin")?.classList.toggle("hidden", !isAdmin);
