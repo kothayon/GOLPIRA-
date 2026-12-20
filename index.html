@@ -945,11 +945,10 @@ async function openNovel(id){
     row.append(title, btn); list.appendChild(row);
   });
   readerContent.appendChild(list);
-  try{
-    if(novel.status === "published"){
-      await supabaseClient.from("novels").update({views: (Number(novel.views) || 0) + 1}).eq("id", id);
-    }
-  }catch(_){}
+  if(novel.status === "published" && novel.visibility === "public"){
+    await increaseViewCount(id);
+    novel.views = (Number(novel.views) || 0) + 1;
+  }
 }
 
 function readChapter(ch, chapters=[], index=0){
