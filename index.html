@@ -1060,25 +1060,42 @@ async async function loadSyncSourceStatus(){
 
 async function startBulkSync(){
   const btn = byId("bulkSyncButton");
+  const sources = ["ebanglalibrary.com","golperdiary.com","golpershohor.com","golponir.com","Kathgolap","romanticgolpo.com"];
+  const results = [];
   try{
-    let {data:sessionData, error:sessionError} = await supabaseClient.auth.getSession(); if(sessionError) throw sessionError;
-    let session = sessionData?.session; if(!session?.access_token){ const {data:refreshed} = await supabaseClient.auth.refreshSession(); session = refreshed?.session; }
-    if(!session?.access_token){ showNotice("bulkSyncMessage","Admin login session পাওয়া যায়নি। আবার Admin Login করুন।","error"); return; }
-    btn.disabled = true; btn.textContent = "Sync চলছে..."; showNotice("bulkSyncMessage","সোর্স ওয়েবসাইট থেকে নতুন গল্প সংগ্রহ করা হচ্ছে...");
-    const {data, error} = await supabaseClient.functions.invoke("golponir-bulk-sync", { body: {action:"sync_all"}, headers: {Authorization: "Bearer " + session.access_token} });
-    if(error) throw error;
-    const summary = Array.isArray(data?.results)
-      ? data.results.map(item => item.source + ": " + (item.success ? ("+" + (item.inserted || 0) + " new, " + (item.updated || 0) + " updated") : ("ERROR - " + (item.error || "failed")))).join(" | ")
-      : (data?.message || "Bulk Sync সম্পন্ন হয়েছে।");
-    showNotice("bulkSyncMessage", "Bulk Sync ফলাফল: " + summary, data?.results?.some(item => !item.success) ? "error" : "success");
-    await loadPendingImports(); await loadSyncSourceStatus();
+    const {data:sessionData,error:sessionError} = await supabaseClient.auth.getSession();
+    if(sessionError) throw sessionError;
+    let session = sessionData?.session;
+    if(!session?.access_token){ const {data:refreshed,error} = await supabaseClient.auth.refreshSession(); if(error) throw error; session = refreshed?.session; }
+    if(!session?.access_token){ showNotice("bulkSyncMessage","Admin login session পাওয়া যায়নি। আবার Login করুন।","error"); return; }
+    btn.disabled = true;
+    for(let i=0;i<sources.length;i++){
+      const source = sources[i];
+      btn.textContent = "Sync চলছে ("+(i+1)+"/"+sources.length+")";
+      showNotice("bulkSyncMessage",(i+1)+"/"+sources.length+" — "+source+" সংগ্রহ করা হচ্ছে...");
+      try{
+        const {data,error} = await supabaseClient.functions.invoke("golponir-bulk-sync",{
+          body:{action:"sync_source",source_name:source},
+          headers:{Authorization:"Bearer "+session.access_token}
+        });
+        if(error) throw error;
+        const item = data?.results?.[0];
+        results.push(item || {source,success:false,error:data?.message || "কোনো ফলাফল পাওয়া যায়নি",inserted:0,updated:0});
+      }catch(err){
+        results.push({source,success:false,error:err?.message || "Sync failed",inserted:0,updated:0});
+      }
+    }
+    const summary = results.map(item => item.source+": "+(item.success?("+"+(item.inserted||0)+" new, "+(item.updated||0)+" updated"):"ERROR — "+(item.error||"failed"))).join(" | ");
+    showNotice("bulkSyncMessage","Bulk Sync ফলাফল: "+summary,results.some(item=>!item.success)?"error":"success");
+    await loadPendingImports();
+    await loadSyncSourceStatus();
   }catch(error){
-    console.error("Bulk Sync Error:", error); let detail = error?.message || "Bulk Sync ব্যর্থ হয়েছে।";
-    try{ if(error?.context && typeof error.context.text === "function"){ const responseText = await error.context.text(); if(responseText) detail += " | " + responseText; } }catch(_){}
-    showNotice("bulkSyncMessage","Sync Error: " + detail, "error");
-  }finally{ if(btn){ btn.disabled = false; btn.textContent = "সব Website Sync শুরু করুন"; } }
+    console.error("Bulk Sync Error:",error);
+    showNotice("bulkSyncMessage","Sync Error: "+(error?.message||"Bulk Sync ব্যর্থ হয়েছে।"),"error");
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent="সব Website Sync শুরু করুন";}
+  }
 }
-
 async function approveAllPendingImports(){
   if(!confirm("সব Pending গল্প Approve করতে চান?")) return;
   const {data, error} = await supabaseClient.from("pending_imports").select("id").eq("status", "pending");
