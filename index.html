@@ -882,7 +882,7 @@ async function loadPublicNovels(){
   let timer;
   try{
     const request = supabaseClient.from("novels")
-      .select("id,title,slug,description,cover_url,genre,status,visibility,views,created_at,published_at,author_id,author_name,source_url")
+      .select("id,title,slug,description,cover_url,genre,status,visibility,views,created_at,published_at,author_id,updated_at")
       .eq("status","published").eq("visibility","public")
       .order("created_at",{ascending:false}).limit(100);
     const timeout = new Promise((_,reject)=>{ timer=setTimeout(()=>reject(new Error("Supabase response timeout — সংযোগ ধীর বা আটকে গেছে। আবার চেষ্টা করুন।")),12000); });
