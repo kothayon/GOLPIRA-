@@ -1303,7 +1303,27 @@ async function renderProfile(){
     <p><strong>নাম:</strong> ${escapeHTML(name)}</p>
     <p><strong>ইমেল:</strong> ${escapeHTML(currentUser.email || "")}</p>
     <p><strong>অ্যাকাউন্ট ধরন:</strong> ${escapeHTML(role)}</p>
+    <h3 style="margin-top:18px">আমার প্রকাশিত উপন্যাস</h3>
+    <div id="myPublishedProfileNovels"><p class="notice">প্রকাশিত উপন্যাস লোড হচ্ছে...</p></div>
   `;
+
+  const list = byId("myPublishedProfileNovels");
+  const {data, error} = await supabaseClient.from("novels")
+    .select("id,title,slug,description,cover_url,genre,status,visibility,views,created_at,published_at,author_id,author_name,source_url")
+    .eq("author_id", currentUser.id)
+    .eq("status", "published")
+    .order("published_at", {ascending:false})
+    .limit(100);
+
+  if(error){
+    list.innerHTML = `<p class="notice">উপন্যাস লোড করা যায়নি: ${escapeHTML(error.message)}</p>`;
+    return;
+  }
+  if(!data?.length){
+    list.innerHTML = "<p class='empty'>এখনও কোনো প্রকাশিত উপন্যাস নেই। Writer Account থেকে নতুন গল্প প্রকাশ করুন।</p>";
+    return;
+  }
+  list.innerHTML = `<p class="notice">মোট ${data.length}টি প্রকাশিত উপন্যাস</p><div class="book-grid" style="margin-top:12px">${data.map(bookCard).join("")}</div>`;
 }
 
 // ====== গল্প রিডার ফাংশনগুলো (গ্লোবাল) ======
