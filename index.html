@@ -1500,6 +1500,13 @@ document.addEventListener("DOMContentLoaded", () => {
     messages.scrollTop = messages.scrollHeight;
     send.disabled = false;
   };
+
+  document.getElementById("gvAiInput").addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      document.getElementById("gvAiSend").click();
+    }
+  });
 });
 </script>
 </body>
