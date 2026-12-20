@@ -186,7 +186,7 @@ label{display:block;font-weight:600;font-size:13px}
   .book-cover{height:170px}
   .book-card h3{font-size:13px}
   .feature{min-width:min(90vw,340px)}
-  .bottom-nav{display:grid;position:fixed;bottom:0;left:0;right:0;z-index:25;background:var(--navy);border-top:1px solid #ffffff14;grid-template-columns:repeat(4,1fr);padding:7px max(8px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+  .bottom-nav{display:grid;position:fixed;bottom:0;left:0;right:0;z-index:25;background:var(--navy);border-top:1px solid #ffffff14;grid-template-columns:repeat(5,1fr);padding:7px max(8px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
   .nav-item{color:#b7bdce}
   .nav-item.active{background:#ffffff12;color:var(--gold)}
   .nav-item.active span:first-child{color:var(--gold)}
@@ -238,6 +238,7 @@ label{display:block;font-weight:600;font-size:13px}
   <div class="top-actions">
    <button class="navbtn" onclick="focusSearch()" aria-label="খুঁজুন">⌕ খুঁজুন</button>
    <button class="navbtn" onclick="showPage('writer')">✍ লেখক</button>
+   <button class="navbtn hidden" id="adminTopNav" onclick="showPage('admin')">⚙ Admin</button>
    <button class="navbtn" onclick="viewingAuthorId=null;showPage('profile')">♙ প্রোফাইল</button>
     <button class="navbtn" onclick="showPage('contact')">✉ Contact Admin</button>
   </div>
@@ -497,8 +498,12 @@ label{display:block;font-weight:600;font-size:13px}
   <p class="notice">মেসেজ লোড হয়নি।</p>
 </div>
    
-   <button class="btn dark" onclick="approveAllPendingImports()" style="width:100%;margin-top:15px;">সব Pending গল্প Approve করুন</button>
+   </div>
  </div>
+</section>
+
+<section id="adminPage" class="hidden">
+ <div id="adminDashboardMount"></div>
 </section>
 
 <section id="profilePage" class="hidden">
@@ -546,6 +551,7 @@ label{display:block;font-weight:600;font-size:13px}
  <button class="nav-item active" id="navHome" onclick="showPage('home')"><span>⌂</span><span>Home</span></button>
  <button class="nav-item" id="navBooks" onclick="showPage('books')"><span>▤</span><span>উপন্যাস</span></button>
  <button class="nav-item" id="navWriter" onclick="showPage('writer')"><span>✍</span><span>লেখক</span></button>
+ <button class="nav-item hidden" id="navAdmin" onclick="showPage('admin')"><span>⚙</span><span>Admin</span></button>
  <button class="nav-item" id="navProfile" onclick="viewingAuthorId=null;showPage('profile')"><span>♙</span><span>প্রোফাইল</span></button>
 </nav>
 
@@ -673,12 +679,13 @@ async function replyContactMessage(id){
 }
 
 function showPage(page){
-  const ids = { home:"homePage", books:"booksPage", reader:"readerPage", writer:"writerPage", profile:"profilePage", contact:"contactPage" };
+  if(page === "admin" && currentProfile?.role !== "admin"){ page = "profile"; }
+  const ids = { home:"homePage", books:"booksPage", reader:"readerPage", writer:"writerPage", admin:"adminPage", profile:"profilePage", contact:"contactPage" };
   Object.entries(ids).forEach(([key,id]) => {
     const node = byId(id);
     if(node) node.classList.toggle("hidden", key !== page);
   });
-  ["Home","Books","Writer","Profile"].forEach(n => {
+  ["Home","Books","Writer","Admin","Profile"].forEach(n => {
     const key = n.toLowerCase();
     const el = byId("nav" + n);
     if(el) el.classList.toggle("active", key === page);
@@ -686,11 +693,7 @@ function showPage(page){
   window.scrollTo({top:0, behavior:"smooth"});
   if(page === "books") renderAllBooks();
   if(page === "profile") renderProfile();
-  if(page === "profile" && currentProfile?.role === "admin"){
-    const dashboard = byId("adminDashboard");
-    const profile = byId("profilePage");
-    if(dashboard && profile) profile.appendChild(dashboard);
-  }
+  if(page === "admin" && currentProfile?.role === "admin") loadPendingImports();
   if(page === "contact" && currentUser) loadMyContactMessages();
 }
   
@@ -792,7 +795,8 @@ async function googleLogin(){
 async function logoutUser(){
   if(supabaseClient){ try{ await supabaseClient.auth.signOut(); }catch(e){ console.error(e); } }
   currentUser = null; currentProfile = null;
-  byId("authPanel").classList.remove("hidden"); byId("writerDashboard").classList.add("hidden"); byId("adminDashboard").classList.add("hidden"); byId("profileLogoutBtn")?.classList.add("hidden");
+  byId("adminTopNav")?.classList.add("hidden"); byId("navAdmin")?.classList.add("hidden");
+  byId("authPanel").classList.remove("hidden"); byId("writerDashboard").classList.add("hidden"); byId("adminDashboard").classList.add("hidden"); byId("adminTopNav")?.classList.add("hidden"); byId("navAdmin")?.classList.add("hidden"); byId("profileLogoutBtn")?.classList.add("hidden");
   showNotice("authMessage","আপনি সফলভাবে Logout করেছেন।","success"); showPage("writer");
 }
 
@@ -805,10 +809,13 @@ async function showDashboard(){
   currentProfile = profile;
   byId("profileLogoutBtn")?.classList.remove("hidden");
   if(profile?.role === "admin"){
+    byId("adminDashboardMount").appendChild(byId("adminDashboard"));
     byId("adminDashboard").classList.remove("hidden"); byId("writerDashboard").classList.remove("hidden");
+    byId("adminTopNav")?.classList.remove("hidden"); byId("navAdmin")?.classList.remove("hidden");
     byId("writerName").textContent = "স্বাগতম, " + (currentUser?.user_metadata?.display_name || "Admin");
     await loadPendingImports(); await loadSyncSourceStatus(); await loadMyNovels();
   }else{
+    byId("adminTopNav")?.classList.add("hidden"); byId("navAdmin")?.classList.add("hidden");
     byId("writerDashboard").classList.remove("hidden");
     byId("writerName").textContent = "স্বাগতম, " + (currentUser?.user_metadata?.display_name || "লেখক");
     hideNotice("authMessage"); await loadMyNovels();
@@ -1036,7 +1043,7 @@ async function loadSyncSourceStatus(){
   const {data, error} = await supabaseClient.from("sync_sources")
     .select("source_name,source_url,is_active,last_synced_at,last_error")
     .order("source_name");
-  if(error){ area.textContent = "Source status পাওয়া যায়নি: " + error.message; return; }
+  if(error){ area.innerHTML = "<p class=\"notice error\">Source status পাওয়া যায়নি: " + escapeHTML(error.message) + "</p>"; return; }
   if(!data?.length){ area.textContent = "কোনো Sync Source নেই।"; return; }
   area.innerHTML = data.map(source => `
     <div class="novel-row" style="margin:8px 0;padding:10px">
