@@ -480,6 +480,10 @@ label{display:block;font-weight:600;font-size:13px}
    <button class="btn light" onclick="logoutUser()">Logout</button>
   </div>
   <div id="bulkSyncMessage" class="notice hidden"></div>
+   <div style="margin:12px 0">
+    <button class="btn light" type="button" onclick="loadSyncSourceStatus()">Sync Source Status Refresh</button>
+    <div id="syncSourcesStatus" style="margin-top:10px"><p class="notice">Source status লোড হয়নি।</p></div>
+   </div>
 <button class="btn dark" onclick="approveAllPendingImports()" style="width:100%;margin:15px 0;">সব Pending গল্প Approve করুন</button>
 
 <div id="pendingImportsList"></div>
@@ -803,7 +807,7 @@ async function showDashboard(){
   if(profile?.role === "admin"){
     byId("adminDashboard").classList.remove("hidden"); byId("writerDashboard").classList.remove("hidden");
     byId("writerName").textContent = "স্বাগতম, " + (currentUser?.user_metadata?.display_name || "Admin");
-    await loadPendingImports(); await loadMyNovels();
+    await loadPendingImports(); await loadSyncSourceStatus(); await loadMyNovels();
   }else{
     byId("writerDashboard").classList.remove("hidden");
     byId("writerName").textContent = "স্বাগতম, " + (currentUser?.user_metadata?.display_name || "লেখক");
@@ -1026,6 +1030,25 @@ async function submitImportRequest(){
   finally{ button.disabled = false; button.textContent = "Admin-এর কাছে জমা দিন"; }
 }
 
+async function loadSyncSourceStatus(){
+  const area = byId("syncSourcesStatus");
+  if(!area || !currentUser || currentProfile?.role !== "admin") return;
+  area.textContent = "Source status লোড হচ্ছে...";
+  const {data, error} = await supabaseClient.from("sync_sources")
+    .select("source_name,source_url,is_active,last_synced_at,last_error")
+    .order("source_name");
+  if(error){ area.textContent = "Source status পাওয়া যায়নি: " + error.message; return; }
+  if(!data?.length){ area.textContent = "কোনো Sync Source নেই।"; return; }
+  area.innerHTML = data.map(source => `
+    <div class="novel-row" style="margin:8px 0;padding:10px">
+      <strong>${escapeHTML(source.source_name)}</strong>
+      <p>অবস্থা: ${source.is_active ? "Active" : "Off"}</p>
+      <small>শেষ Sync: ${source.last_synced_at ? new Date(source.last_synced_at).toLocaleString() : "এখনও হয়নি"}</small>
+      ${source.last_error ? `<p style="color:#b42318">Error: ${escapeHTML(source.last_error)}</p>` : ""}
+    </div>
+  `).join("");
+}
+
 async function startBulkSync(){
   const btn = byId("bulkSyncButton");
   try{
@@ -1035,7 +1058,11 @@ async function startBulkSync(){
     btn.disabled = true; btn.textContent = "Sync চলছে..."; showNotice("bulkSyncMessage","সোর্স ওয়েবসাইট থেকে নতুন গল্প সংগ্রহ করা হচ্ছে...");
     const {data, error} = await supabaseClient.functions.invoke("golponir-bulk-sync", { body: {action:"sync_all"}, headers: {Authorization: "Bearer " + session.access_token} });
     if(error) throw error;
-    showNotice("bulkSyncMessage", data?.message || "Bulk Sync সম্পন্ন হয়েছে।", "success"); await loadPendingImports();
+    const summary = Array.isArray(data?.results)
+      ? data.results.map(item => item.source + ": " + (item.success ? ("+" + (item.inserted || 0) + " new, " + (item.updated || 0) + " updated") : ("ERROR - " + (item.error || "failed")))).join(" | ")
+      : (data?.message || "Bulk Sync সম্পন্ন হয়েছে।");
+    showNotice("bulkSyncMessage", "Bulk Sync ফলাফল: " + summary, data?.results?.some(item => !item.success) ? "error" : "success");
+    await loadPendingImports(); await loadSyncSourceStatus();
   }catch(error){
     console.error("Bulk Sync Error:", error); let detail = error?.message || "Bulk Sync ব্যর্থ হয়েছে।";
     try{ if(error?.context && typeof error.context.text === "function"){ const responseText = await error.context.text(); if(responseText) detail += " | " + responseText; } }catch(_){}
