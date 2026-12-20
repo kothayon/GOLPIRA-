@@ -872,25 +872,34 @@ function featureCard(novel){
 }
 
 async function loadPublicNovels(){
+  const targets = ["featuredBooks","latestBooks","popularBooks"];
+  const setAll = (html) => targets.forEach(id => { const el=byId(id); if(el) el.innerHTML=html; });
   if(!supabaseClient){
-    const msg = '<div class="empty">Supabase সংযোগ তৈরি হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজটি রিফ্রেশ করুন।</div>';
-    byId("featuredBooks").innerHTML = msg; byId("latestBooks").innerHTML = msg; byId("popularBooks").innerHTML = msg; return;
+    setAll('<div class="empty">Supabase সংযোগ তৈরি হয়নি। পেজ রিফ্রেশ করুন।</div>');
+    return;
   }
+  setAll('<div class="empty">উপন্যাস লোড হচ্ছে...</div>');
+  let timer;
   try{
-    const {data, error} = await supabaseClient.from("novels")
+    const request = supabaseClient.from("novels")
       .select("id,title,slug,description,cover_url,genre,status,visibility,views,created_at,published_at,author_id,author_name,source_url")
-      .eq("status", "published").or("visibility.eq.public,visibility.is.null").order("created_at", {ascending:false}).limit(60);
-    if(error) throw error;
-    allNovels = data || [];
+      .eq("status","published").eq("visibility","public")
+      .order("created_at",{ascending:false}).limit(100);
+    const timeout = new Promise((_,reject)=>{ timer=setTimeout(()=>reject(new Error("Supabase response timeout — সংযোগ ধীর বা আটকে গেছে। আবার চেষ্টা করুন।")),12000); });
+    const result = await Promise.race([request,timeout]);
+    clearTimeout(timer);
+    if(result.error) throw result.error;
+    allNovels = Array.isArray(result.data) ? result.data : [];
     renderBooks();
-    if(!byId("booksPage").classList.contains("hidden")) renderAllBooks();
+    if(byId("booksPage") && !byId("booksPage").classList.contains("hidden")) renderAllBooks();
+    console.info("GolpoVerse public novels loaded:",allNovels.length);
   }catch(err){
-    console.error("Public novels error:", err);
-    const msg = '<div class="empty">উপন্যাস লোড করা যায়নি: ' + escapeHTML(err.message || "অজানা ত্রুটি") + '<br><button class="small-btn" style="margin-top:8px" onclick="loadPublicNovels()">আবার চেষ্টা করুন</button></div>';
-    byId("featuredBooks").innerHTML = msg; byId("latestBooks").innerHTML = msg; byId("popularBooks").innerHTML = msg;
+    if(timer) clearTimeout(timer);
+    console.error("Public novels load failed:",err);
+    const msg = '<div class="empty">উপন্যাস লোড করা যায়নি: '+escapeHTML(err?.message || "অজানা ত্রুটি")+'<br><button class="small-btn" style="margin-top:8px" onclick="loadPublicNovels()">আবার চেষ্টা করুন</button></div>';
+    setAll(msg);
   }
 }
-
 function filteredNovels(query=""){
   const q = query.trim().toLowerCase();
   const categoryMap = { "উপন্যাস": [], "প্রেম": ["প্রেম", "রোমান্টিক", "romantic", "love"], "বিরহ": ["বিরহ", "বেদনা", "sad", "tragedy"], "রহস্য": ["রহস্য", "থ্রিলার", "mystery", "thriller"], "সামাজিক": ["সামাজিক", "সমকালীন", "পারিবারিক", "জীবন"] };
