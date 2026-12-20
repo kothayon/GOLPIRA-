@@ -1050,7 +1050,7 @@ async function submitImportRequest(){
   finally{ button.disabled = false; button.textContent = "Admin-এর কাছে জমা দিন"; }
 }
 
-async async function loadSyncSourceStatus(){
+async function loadSyncSourceStatus(){
   const area = byId("syncSourcesStatus");
   if(!area || !currentUser || currentProfile?.role !== "admin") return;
   area.textContent = "Source status লোড হচ্ছে...";
