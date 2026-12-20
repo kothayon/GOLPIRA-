@@ -579,6 +579,8 @@ let currentUser = null;
 let currentProfile = null;
 let currentNovel = null;
 let viewingAuthorId = null;
+let authRestorePromise = null;
+let authRestoreComplete = false;
 
 function byId(id){ return document.getElementById(id); }
 
@@ -830,14 +832,17 @@ async function showDashboard(){
 async function restoreSession(){
   if(!supabaseClient) return;
   const {data, error} = await supabaseClient.auth.getSession();
-  if(error){ console.error("Session error:", error.message); return; }
+  if(error){ console.error("Session error:", error.message); throw error; }
   currentUser = data.session?.user || null;
+  currentProfile = null;
   if(currentUser){
-    try{ await ensureProfile(currentUser.user_metadata?.display_name || ""); await showDashboard(); }catch(e){ console.error("Restore profile error:", e); }
+    await ensureProfile(currentUser.user_metadata?.display_name || "");
+    await showDashboard();
   }else{
     byId("authPanel").classList.remove("hidden"); byId("writerDashboard").classList.add("hidden"); byId("adminDashboard").classList.add("hidden"); byId("adminTopNav")?.classList.add("hidden"); byId("navAdmin")?.classList.add("hidden"); document.querySelector(".bottom-nav")?.classList.remove("admin-mode"); byId("profileLogoutBtn")?.classList.add("hidden");
   }
-  }
+  authRestoreComplete = true;
+}
   function setCategory(category){
   activeCategory = category;
   document.querySelectorAll("#categoryChips .chip").forEach(b => {
@@ -1340,6 +1345,7 @@ function openAuthorProfile(authorId){
 }
 
 async function renderProfile(){
+  if(authRestorePromise && !authRestoreComplete){ try{ await authRestorePromise; }catch(e){ console.error('Profile auth wait:',e); } }
   const info = byId("profileInfo");
   const logoutBtn = byId("profileLogoutBtn");
 
@@ -1465,14 +1471,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     if(window.supabase && typeof window.supabase.createClient === "function"){
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
       supabaseClient.auth.onAuthStateChange((event, session) => {
+        currentUser = session?.user || null;
+        if(event === "SIGNED_OUT") currentProfile = null;
         if(event === "PASSWORD_RECOVERY"){
           showPage("writer"); byId("authPanel").classList.remove("hidden"); byId("loginForm").classList.add("hidden"); byId("signupForm").classList.add("hidden"); byId("passwordResetForm").classList.remove("hidden");
         }
-        currentUser = session?.user || null;
       });
     }
   }catch(e){ console.error("Supabase init error:", e); }
-  await loadPublicNovels(); await restoreSession();
+  await loadPublicNovels();
+  authRestorePromise = restoreSession();
+  try{ await authRestorePromise; }catch(e){ console.error("Authentication restore failed:",e); }
+  finally{ authRestoreComplete = true; }
 });
   
 // ===== GOLPOVERSE AI CHAT =====
