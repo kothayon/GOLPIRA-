@@ -881,7 +881,7 @@ async function loadPublicNovels(){
 
 function filteredNovels(query=""){
   const q = query.trim().toLowerCase();
-  const categoryMap = { "উপন্যাস": [], "প্রেম": ["প্রেম", "রোমান্টিক", "romantic", "love"], "বিরহ": ["বিরহ", "বেদনা", "sad", "tragedy"], "রহস্য": ["রহস্য", "থ্রিলার", "mystery", "thriller"] };
+  const categoryMap = { "উপন্যাস": [], "প্রেম": ["প্রেম", "রোমান্টিক", "romantic", "love"], "বিরহ": ["বিরহ", "বেদনা", "sad", "tragedy"], "রহস্য": ["রহস্য", "থ্রিলার", "mystery", "thriller"], "সামাজিক": ["সামাজিক", "সমকালীন", "পারিবারিক", "জীবন"] };
   return allNovels.filter(n => {
     const genre = (n.genre || "").toLowerCase();
     const category = (activeCategory || "").replace(/[📚❤️💔🕵️]/g, "").trim();
@@ -1444,11 +1444,18 @@ document.addEventListener("DOMContentLoaded", async () => {
 document.addEventListener("DOMContentLoaded", () => {
   const box = document.createElement("div");
   box.innerHTML = `
+    <style>
+    #gvAiPanel{display:none;flex-direction:column;box-sizing:border-box;height:min(430px,calc(100dvh - 110px));max-height:calc(100dvh - 110px);}
+    #gvAiMessages{flex:1;min-height:90px;height:auto!important;overflow:auto;overflow-wrap:anywhere;}
+    #gvAiInput{flex:none;min-height:48px;max-height:110px;resize:vertical;box-sizing:border-box;}
+    #gvAiSend{flex:none;margin-top:8px;}
+    @media(max-width:650px){#gvAiOpen{bottom:90px!important;}#gvAiPanel{bottom:150px!important;right:10px!important;width:calc(100vw - 20px)!important;}}
+    </style>
     <button id="gvAiOpen" style="display:block;position:fixed;bottom:20px;right:16px;z-index:9999;background:#6846d9;color:white;border:0;border-radius:30px;padding:13px 20px;font-weight:bold;">✨ GolpoVerse AI</button>
-    <div id="gvAiPanel" style="display:none;position:fixed;bottom:75px;right:12px;width:min(350px,calc(100vw - 24px));height:430px;background:white;color:#222;z-index:9999;border:1px solid #ddd;border-radius:14px;padding:12px;box-shadow:0 4px 20px #0003;">
-      <div style="display:flex;justify-content:space-between"><b>✨ GolpoVerse AI</b><button id="gvAiClose">✕</button></div>
-      <p id="gvAiCredits">Credit লোড হচ্ছে...</p>
-      <div id="gvAiMessages" style="height:290px;overflow:auto;border:1px solid #eee;padding:8px;margin:8px 0;"></div>
+    <div id="gvAiPanel" style="display:none;position:fixed;bottom:75px;right:12px;width:min(350px,calc(100vw - 24px));height:min(430px,calc(100dvh - 110px));background:white;color:#222;z-index:9999;border:1px solid #ddd;border-radius:14px;padding:12px;box-shadow:0 4px 20px #0003;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex:none"><b>✨ GolpoVerse AI</b><button id="gvAiClose">✕</button></div>
+      <p id="gvAiCredits" style="flex:none">Credit লোড হচ্ছে...</p>
+      <div id="gvAiMessages" style="overflow:auto;border:1px solid #eee;padding:8px;margin:8px 0;"></div>
       <textarea id="gvAiInput" placeholder="আপনার প্রশ্ন লিখুন..." style="width:100%;height:48px;"></textarea>
       <button id="gvAiSend" style="width:100%;padding:10px;background:#6846d9;color:white;border:0;border-radius:8px;">Send</button>
     </div>
@@ -1459,7 +1466,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const messages = document.getElementById("gvAiMessages");
   const credits = document.getElementById("gvAiCredits");
 
-  document.getElementById("gvAiOpen").onclick = async () => { panel.style.display = "block"; await gvAiRefreshCredits(); };
+  document.getElementById("gvAiOpen").onclick = async () => { panel.style.display = "flex"; await gvAiRefreshCredits(); };
   document.getElementById("gvAiClose").onclick = () => { panel.style.display = "none"; };
 
   async function gvAiRefreshCredits() {
