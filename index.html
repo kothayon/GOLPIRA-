@@ -486,7 +486,7 @@ label{display:block;font-weight:600;font-size:13px}
     <button class="btn light" type="button" onclick="loadSyncSourceStatus()">Sync Source Status Refresh</button>
     <div id="syncSourcesStatus" style="margin-top:10px"><p class="notice">Source status লোড হয়নি।</p></div>
    </div>
-<button class="btn dark" onclick="approveAllPendingImports()" style="width:100%;margin:15px 0;">সব Pending গল্প Approve করুন</button>
+<button class="btn dark" id="approveAllPendingButton" onclick="approveAllPendingImports()" style="width:100%;margin:15px 0;">সব Pending গল্প Approve করুন</button>
 
 <div id="pendingImportsList"></div>
    
@@ -680,7 +680,11 @@ async function replyContactMessage(id){
 }
 
 function showPage(page){
-  if(page === "admin" && currentProfile?.role !== "admin"){ page = "profile"; }
+  const isAdmin = !!currentUser && currentProfile?.role === "admin";
+  byId("adminTopNav")?.classList.toggle("hidden", !isAdmin);
+  byId("navAdmin")?.classList.toggle("hidden", !isAdmin);
+  document.querySelector(".bottom-nav")?.classList.toggle("admin-mode", isAdmin);
+  if(page === "admin" && !isAdmin){ page = "profile"; }
   const ids = { home:"homePage", books:"booksPage", reader:"readerPage", writer:"writerPage", admin:"adminPage", profile:"profilePage", contact:"contactPage" };
   Object.entries(ids).forEach(([key,id]) => {
     const node = byId(id);
@@ -814,12 +818,12 @@ async function showDashboard(){
     byId("adminDashboard").classList.remove("hidden"); byId("writerDashboard").classList.remove("hidden");
     byId("adminTopNav")?.classList.remove("hidden"); byId("navAdmin")?.classList.remove("hidden"); document.querySelector(".bottom-nav")?.classList.add("admin-mode");
     byId("writerName").textContent = "স্বাগতম, " + (currentUser?.user_metadata?.display_name || "Admin");
-    await loadPendingImports(); await loadSyncSourceStatus(); await loadMyNovels();
+    await loadPendingImports(); await loadSyncSourceStatus(); await loadMyNovels(); showPage("admin");
   }else{
     byId("adminTopNav")?.classList.add("hidden"); byId("navAdmin")?.classList.add("hidden");
     byId("writerDashboard").classList.remove("hidden");
     byId("writerName").textContent = "স্বাগতম, " + (currentUser?.user_metadata?.display_name || "লেখক");
-    hideNotice("authMessage"); await loadMyNovels();
+    hideNotice("authMessage"); await loadMyNovels(); showPage("writer");
   }
 }
 
@@ -831,7 +835,7 @@ async function restoreSession(){
   if(currentUser){
     try{ await ensureProfile(currentUser.user_metadata?.display_name || ""); await showDashboard(); }catch(e){ console.error("Restore profile error:", e); }
   }else{
-    byId("authPanel").classList.remove("hidden"); byId("writerDashboard").classList.add("hidden"); byId("adminDashboard").classList.add("hidden"); byId("profileLogoutBtn")?.classList.add("hidden");
+    byId("authPanel").classList.remove("hidden"); byId("writerDashboard").classList.add("hidden"); byId("adminDashboard").classList.add("hidden"); byId("adminTopNav")?.classList.add("hidden"); byId("navAdmin")?.classList.add("hidden"); document.querySelector(".bottom-nav")?.classList.remove("admin-mode"); byId("profileLogoutBtn")?.classList.add("hidden");
   }
   }
   function setCategory(category){
@@ -1037,13 +1041,11 @@ async function submitImportRequest(){
   finally{ button.disabled = false; button.textContent = "Admin-এর কাছে জমা দিন"; }
 }
 
-async function loadSyncSourceStatus(){
+async async function loadSyncSourceStatus(){
   const area = byId("syncSourcesStatus");
   if(!area || !currentUser || currentProfile?.role !== "admin") return;
   area.textContent = "Source status লোড হচ্ছে...";
-  const {data, error} = await supabaseClient.from("sync_sources")
-    .select("source_name,source_url,is_active,last_synced_at,last_error")
-    .order("source_name");
+  const {data, error} = await supabaseClient.rpc("admin_list_sync_sources");
   if(error){ area.innerHTML = "<p class=\"notice error\">Source status পাওয়া যায়নি: " + escapeHTML(error.message) + "</p>"; return; }
   if(!data?.length){ area.textContent = "কোনো Sync Source নেই।"; return; }
   area.innerHTML = data.map(source => `
