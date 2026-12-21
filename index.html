@@ -1121,7 +1121,7 @@ async function startBulkSync(){
 }
 async function approveAllPendingImports(){
   const btn = byId("approveAllPendingButton");
-  if(!confirm("যেসব Pending গল্পে আসল অধ্যায়/গল্পের লেখা আছে, শুধু সেগুলো Approve হবে। অধ্যায়বিহীন গল্প Pending থাকবে। চালাবেন?")) return;
+  if(!confirm("সব Pending গল্পের মূল source URL আছে কি না যাচাই করে Approve করা হবে। প্রকাশিত কার্ডে চাপলে গল্পটি মূল Website-এ Redirect হবে; GolpoVerse-এ কপি করা অধ্যায় দেখাবে না। চালাবেন?")) return;
   if(btn){ btn.disabled = true; btn.textContent = "Approve চলছে..."; }
   try{
     const {data, error} = await supabaseClient.rpc("approve_all_ready_pending_imports");
@@ -1129,11 +1129,11 @@ async function approveAllPendingImports(){
     const result = Array.isArray(data) ? data[0] : data;
     const approved = Number(result?.approved || 0);
     const failed = Number(result?.failed || 0);
-    const skipped = Number(result?.skipped_no_chapters || 0);
+    const skipped = Number(result?.skipped_no_source ?? result?.skipped_no_chapters ?? 0);
     await loadPendingImports();
     await loadPublicNovels();
     const detail = (result?.errors || []).slice(0,5).map(x => (x.title || x.id) + ": " + x.error).join("\n");
-    alert("Approve সম্পন্ন।\nসফল: " + approved + "\nব্যর্থ: " + failed + "\nঅধ্যায়/লেখা নেই—Pending রাখা হয়েছে: " + skipped + (detail ? "\n\nসমস্যা:\n" + detail : ""));
+    alert("Approve সম্পন্ন।\nসফল: " + approved + "\nব্যর্থ: " + failed + "\nমূল URL নেই—Pending রাখা হয়েছে: " + skipped + (detail ? "\n\nসমস্যা:\n" + detail : ""));
   }catch(error){
     console.error("Approve All Error:", error);
     alert("Approve All ব্যর্থ: " + (error?.message || "অজানা সমস্যা"));
