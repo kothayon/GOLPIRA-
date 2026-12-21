@@ -106,8 +106,8 @@ a{color:inherit;text-decoration:none}
 .book-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
 .book-cover{height:210px;border-radius:12px;background:linear-gradient(145deg,#913a4b,#271b35);color:var(--gold);display:grid;place-items:center;text-align:center;font-size:32px;overflow:hidden;position:relative}
 .book-cover:before{content:"";position:absolute;width:150px;height:150px;border:1px solid #ffffff55;border-radius:50%;top:-40px;right:-20px;box-shadow:0 0 0 18px #ffffff0d,0 0 0 42px #ffffff0a}
-.book-cover img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover}
-.book-card h3{font-size:15px;line-height:1.4;margin:10px 2px 2px;font-weight:700}
+.book-cover img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;background:#eee8dc}
+.book-card h3{font-size:15px;line-height:1.4;margin:10px 2px 2px;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .book-author{color:var(--red);font-size:13px;margin:0 2px;font-weight:600}
 .book-meta{color:var(--muted);font-size:11px;margin:4px 2px 2px}
 
@@ -862,12 +862,11 @@ function coverMarkup(novel, cls="book-cover"){
 
 function bookCard(novel){
   const author = novel.author_name || "GolpoVerse লেখক";
-  const sourceUrl = /^https:\/\//i.test(novel.source_url || "") ? novel.source_url : "";
-  const storyLink = sourceUrl ? 'href="' + escapeAttr(sourceUrl) + '" target="_blank" rel="noopener noreferrer"' : 'href="#" onclick="openNovel(\'' + escapeAttr(novel.id) + '\');return false;"';
   const views = Number(novel.content?.views ?? novel.views ?? 0);
-  return '<article class="book-card" style="cursor:pointer" data-url="' + escapeAttr(sourceUrl) + '" onclick="if(!event.target.closest(\'a\')){if(this.dataset.url){window.open(this.dataset.url,\'_blank\',\'noopener,noreferrer\')}else{openNovel(\'' + escapeAttr(novel.id) + '\')}}">' +
-    '<a ' + storyLink + '>' + coverMarkup(novel) + '</a>' +
-    '<h3><a ' + storyLink + '>' + escapeHTML(novel.title) + '</a></h3>' +
+  const id = escapeAttr(novel.id);
+  return '<article class="book-card" role="button" tabindex="0" onclick="openNovel(\\'' + id + '\\')" onkeydown="if(event.key===\\'Enter\\'||event.key===\\' \\'){event.preventDefault();openNovel(\\'' + id + '\\')}">' +
+    coverMarkup(novel) +
+    '<h3>' + escapeHTML(novel.title) + '</h3>' +
     '<div class="book-author">লেখক: ' + escapeHTML(author) + '</div>' +
     '<div class="book-meta">👁️ ' + views + '</div>' +
     '</article>';
@@ -940,14 +939,17 @@ function renderAllBooks(){
 }
 
 async function openNovel(id){
-  if(!supabaseClient) return;
-  let novel = allNovels.find(n => n.id === id);
-  if(!novel){
-    const {data} = await supabaseClient.from("novels").select("id,title,slug,description,cover_url,genre,status,visibility,views,created_at,published_at,author_id,source_url,external_story_url,is_external").eq("id", id).maybeSingle();
-    novel = data;
-  }
-  if(!novel){ alert("উপন্যাসটি খুঁজে পাওয়া যায়নি।"); return; }
-  const originalStoryUrl = [novel.external_story_url, novel.source_url].find(url => /^https:\/\//i.test(url || ""));
+  if(!supabaseClient || !id) return;
+  // Always fetch the selected card by its exact database ID; never use a stale card object.
+  const {data:novel,error} = await supabaseClient.from("novels")
+    .select("id,title,slug,description,cover_url,genre,status,visibility,views,created_at,published_at,author_id,author_name,source_url,external_story_url,is_external")
+    .eq("id", id).maybeSingle();
+  if(error){ alert("উপন্যাস খোলা যায়নি: " + error.message); return; }
+  if(!novel){ alert("নির্বাচিত উপন্যাসটি খুঁজে পাওয়া যায়নি।"); return; }
+  const originalStoryUrl = [novel.external_story_url, novel.source_url].find(url => {
+    try { const parsed = new URL(url); return parsed.protocol === "https:" || parsed.protocol === "http:"; }
+    catch (_) { return false; }
+  });
   if(originalStoryUrl){ window.location.assign(originalStoryUrl); return; }
   currentNovel = novel;
   showPage("reader");
