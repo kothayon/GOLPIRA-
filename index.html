@@ -892,7 +892,7 @@ async function loadPublicNovels(){
   try{
     // Fetch only fields used by the public cards; keep a longer mobile-network timeout.
     const request = supabaseClient.from("novels")
-      .select("id,title,slug,description,cover_url,genre,views,created_at,published_at,author_id,author_name")
+      .select("id,title,slug,description,cover_url,genre,views,created_at,published_at,author_id,author_name,source_url,external_story_url,is_external")
       .eq("status","published").eq("visibility","public")
       .order("created_at",{ascending:false}).limit(80);
     const timeout = new Promise((_,reject)=>{
@@ -943,10 +943,12 @@ async function openNovel(id){
   if(!supabaseClient) return;
   let novel = allNovels.find(n => n.id === id);
   if(!novel){
-    const {data} = await supabaseClient.from("novels").select("id,title,slug,description,cover_url,genre,status,visibility,views,created_at,published_at,author_id").eq("id", id).maybeSingle();
+    const {data} = await supabaseClient.from("novels").select("id,title,slug,description,cover_url,genre,status,visibility,views,created_at,published_at,author_id,source_url,external_story_url,is_external").eq("id", id).maybeSingle();
     novel = data;
   }
   if(!novel){ alert("উপন্যাসটি খুঁজে পাওয়া যায়নি।"); return; }
+  const originalStoryUrl = [novel.external_story_url, novel.source_url].find(url => /^https:\/\//i.test(url || ""));
+  if(originalStoryUrl){ window.location.assign(originalStoryUrl); return; }
   currentNovel = novel;
   showPage("reader");
   const readerContent = byId("readerContent");
