@@ -859,12 +859,32 @@ async function restoreSession(){
 function displayNovelTitle(novel){
   let title = String(novel?.title || "শিরোনাম নেই").trim();
   const author = String(novel?.author_name || "").trim();
-  title = title.replace(/^সম্পূর্ণ\\s*/u, "").replace(/\\s*[|–—-]\\s*Golponir$/i, "").trim();
-  title = title.replace(/\\s*[0-9০-৯]+(?:[.,][0-9০-৯]+)?\\s*(?:হাজার|লাখ|k|m)\\s*$/i, "").trim();
+  // Remove catalog labels and view-count fragments appended by source websites.
+  title = title.replace(/^সম্পূর্ণ\s*/u, "").replace(/^সম্পূর্ণ\s*/u, "").trim();
+  title = title.replace(/\s*[|–—-]\s*(?:Golponir|Kathgolap|বাংলা লাইব্রেরি|Bangla Library).*$/i, "").trim();
+  title = title.replace(/\s*[0-9০-৯]+(?:[.,][0-9০-৯]+)?\s*(?:হাজার|লাখ|k|m)\s*$/iu, "").trim();
   if(author && author !== "অজানা" && title.endsWith(author)){
-    title = title.slice(0, -author.length).trim().replace(/[|–—-]\\s*$/, "").trim();
+    title = title.slice(0, -author.length).trim().replace(/[|–—-]\s*$/u, "").trim();
   }
-  return title || String(novel?.title || "শিরোনাম নেই");
+  // Keep imported cards readable when the source concatenates title + author + views.
+  title = title.replace(/(?:সম্পূর্ণ|উপন্যাস)\s*/gu, "").replace(/\s{2,}/g, " ").trim();
+  return title || "শিরোনাম নেই";
+}
+
+function dedupePublicNovels(rows){
+  const chosen = new Map();
+  for(const novel of (rows || [])){
+    const title = displayNovelTitle(novel).toLocaleLowerCase("bn").replace(/[\s\p{P}\p{S}]+/gu," ").trim();
+    const author = String(novel.author_name || "").toLocaleLowerCase("bn").replace(/\s+/g," ").trim();
+    let host = "";
+    try { host = new URL(novel.source_url || novel.external_story_url || "").hostname.replace(/^www\./,"").toLowerCase(); } catch {}
+    const key = [host,title,author].join("|");
+    const previous = chosen.get(key);
+    if(!previous || (!previous.cover_url && novel.cover_url) || (previous.author_name === "অজানা" && author !== "অজানা")){
+      chosen.set(key,novel);
+    }
+  }
+  return [...chosen.values()];
 }
 
 function coverMarkup(novel, cls="book-cover"){
@@ -911,7 +931,7 @@ async function loadPublicNovels(){
     const result = await Promise.race([request,timeout]);
     clearTimeout(timer);
     if(result.error) throw result.error;
-    allNovels = Array.isArray(result.data) ? result.data : [];
+    allNovels = dedupePublicNovels(Array.isArray(result.data) ? result.data : []);
     renderBooks();
     if(byId("booksPage") && !byId("booksPage").classList.contains("hidden")) renderAllBooks();
     console.info("GolpoVerse public novels loaded:",allNovels.length);
