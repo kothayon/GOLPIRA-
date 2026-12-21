@@ -891,22 +891,29 @@ function coverMarkup(novel, cls="book-cover"){
   return '<div class="' + cls + '">' + safeImage(novel.cover_url, novel.title) + '</div>';
 }
 
+function displayNovelAuthor(novel){
+  const author = String(novel?.author_name || "").trim();
+  if(!author || author === "অজানা" || author.length > 42 || /হাজার|লাখ|views|সম্পূর্ণ|উপন্যাস/iu.test(author)) return "লেখক অজানা";
+  return author;
+}
+
 function bookCard(novel){
-  const author = novel.author_name || "GolpoVerse লেখক";
+  const author = displayNovelAuthor(novel);
   const views = Number(novel.content?.views ?? novel.views ?? 0);
   const id = escapeAttr(novel.id);
   return `<article class="book-card" role="button" tabindex="0" onclick="openNovel('${id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openNovel('${id}')}">
     ${coverMarkup(novel)}
     <h3>${escapeHTML(displayNovelTitle(novel))}</h3>
-    <div class="book-author">লেখক: ${escapeHTML(author)}</div>
+    <div class="book-author">${escapeHTML(author)}</div>
     <div class="book-meta">👁️ ${views}</div>
     </article>`;
 }
 
 function featureCard(novel){
+  const author = displayNovelAuthor(novel);
   return '<article class="feature">' + coverMarkup(novel, "cover") +
     '<div><h3>' + escapeHTML(displayNovelTitle(novel)) + '</h3>' +
-    '<p>লেখক: <a href="#" onclick="openAuthorProfile(\'' + escapeAttr(novel.author_id || "") + '\');return false">' + escapeHTML(novel.author_name || "GolpoVerse লেখক") + '</a></p>' +
+    '<p>' + escapeHTML(author) + '</p>' +
     '<button class="btn" onclick="openNovel(\'' + escapeAttr(novel.id) + '\')">পড়ুন</button></div></article>';
 }
 
@@ -957,10 +964,17 @@ function filteredNovels(query=""){
 function renderBooks(){
   const query = byId("searchInput")?.value || "";
   const list = filteredNovels(query);
-  const popularList = [...list].sort((a,b) => (Number(b.views)||0) - (Number(a.views)||0));
-  byId("featuredBooks").innerHTML = list.length ? list.slice(0,5).map(featureCard).join("") : '<div class="empty">এখনও কোনো প্রকাশিত উপন্যাস পাওয়া যায়নি।</div>';
-  byId("latestBooks").innerHTML = list.length ? list.slice(0,4).map(bookCard).join("") : '<div class="empty">এই বিভাগে কোনো উপন্যাস নেই।</div>';
-  byId("popularBooks").innerHTML = popularList.length ? popularList.slice(0,4).map(bookCard).join("") : '<div class="empty">জনপ্রিয় উপন্যাস পরে এখানে দেখানো হবে।</div>';
+  const featured = list.slice(0,5);
+  const used = new Set(featured.map(n => String(n.id)));
+  const latest = list.filter(n => !used.has(String(n.id))).slice(0,4);
+  latest.forEach(n => used.add(String(n.id)));
+  const popular = [...list]
+    .filter(n => !used.has(String(n.id)))
+    .sort((a,b) => (Number(b.views)||0) - (Number(a.views)||0))
+    .slice(0,4);
+  byId("featuredBooks").innerHTML = featured.length ? featured.map(featureCard).join("") : '<div class="empty">এখনও কোনো প্রকাশিত উপন্যাস পাওয়া যায়নি।</div>';
+  byId("latestBooks").innerHTML = latest.length ? latest.map(bookCard).join("") : '<div class="empty">আরও নতুন উপন্যাস পাওয়া যায়নি।</div>';
+  byId("popularBooks").innerHTML = popular.length ? popular.map(bookCard).join("") : '<div class="empty">জনপ্রিয় উপন্যাস পরে এখানে দেখানো হবে।</div>';
 }
 
 function renderAllBooks(){
