@@ -486,7 +486,7 @@ label{display:block;font-weight:600;font-size:13px}
     <button class="btn light" type="button" onclick="loadSyncSourceStatus()">Sync Source Status Refresh</button>
     <div id="syncSourcesStatus" style="margin-top:10px"><p class="notice">Source status লোড হয়নি।</p></div>
    </div>
-<button class="btn dark" id="approveAllPendingButton" onclick="approveAllPendingImports()" style="width:100%;margin:15px 0;">সব Pending গল্প Approve করুন</button>
+<button class="btn dark" id="approveAllPendingButton" onclick="approveAllPendingImports()" style="width:100%;margin:15px 0;">সব প্রস্তুত Pending গল্প Approve করুন</button>
 
 <div id="pendingImportsList"></div>
    
@@ -1118,17 +1118,26 @@ async function startBulkSync(){
   }
 }
 async function approveAllPendingImports(){
-  if(!confirm("সব Pending গল্প Approve করতে চান?")) return;
-  const {data, error} = await supabaseClient.from("pending_imports").select("id").eq("status", "pending");
-  if(error){ alert("তথ্য পাওয়া যায়নি: " + error.message); return; }
-  if(!data || !data.length){ alert("কোনো Pending গল্প নেই।"); return; }
-  let success = 0; let failed = 0;
-  for(const item of data){
-    const {error} = await supabaseClient.rpc("approve_pending_import", {pending_id: item.id});
-    if(error) failed++; else success++;
+  const btn = byId("approveAllPendingButton");
+  if(!confirm("যেসব Pending গল্পে আসল অধ্যায়/গল্পের লেখা আছে, শুধু সেগুলো Approve হবে। অধ্যায়বিহীন গল্প Pending থাকবে। চালাবেন?")) return;
+  if(btn){ btn.disabled = true; btn.textContent = "Approve চলছে..."; }
+  try{
+    const {data, error} = await supabaseClient.rpc("approve_all_ready_pending_imports");
+    if(error) throw error;
+    const result = Array.isArray(data) ? data[0] : data;
+    const approved = Number(result?.approved || 0);
+    const failed = Number(result?.failed || 0);
+    const skipped = Number(result?.skipped_no_chapters || 0);
+    await loadPendingImports();
+    await loadPublicNovels();
+    const detail = (result?.errors || []).slice(0,5).map(x => (x.title || x.id) + ": " + x.error).join("\n");
+    alert("Approve সম্পন্ন।\nসফল: " + approved + "\nব্যর্থ: " + failed + "\nঅধ্যায়/লেখা নেই—Pending রাখা হয়েছে: " + skipped + (detail ? "\n\nসমস্যা:\n" + detail : ""));
+  }catch(error){
+    console.error("Approve All Error:", error);
+    alert("Approve All ব্যর্থ: " + (error?.message || "অজানা সমস্যা"));
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = "সব প্রস্তুত Pending গল্প Approve করুন"; }
   }
-  await loadPendingImports(); await loadPublicNovels();
-  alert("Approve হয়েছে: " + success + "\nব্যর্থ হয়েছে: " + failed);
 }
 
 async function loadPendingImports(){
