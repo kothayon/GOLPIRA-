@@ -856,6 +856,17 @@ async function restoreSession(){
   renderBooks();
 }
 
+function displayNovelTitle(novel){
+  let title = String(novel?.title || "শিরোনাম নেই").trim();
+  const author = String(novel?.author_name || "").trim();
+  title = title.replace(/^সম্পূর্ণ\\s*/u, "").replace(/\\s*[|–—-]\\s*Golponir$/i, "").trim();
+  title = title.replace(/\\s*[0-9০-৯]+(?:[.,][0-9০-৯]+)?\\s*(?:হাজার|লাখ|k|m)\\s*$/i, "").trim();
+  if(author && author !== "অজানা" && title.endsWith(author)){
+    title = title.slice(0, -author.length).trim().replace(/[|–—-]\\s*$/, "").trim();
+  }
+  return title || String(novel?.title || "শিরোনাম নেই");
+}
+
 function coverMarkup(novel, cls="book-cover"){
   return '<div class="' + cls + '">' + safeImage(novel.cover_url, novel.title) + '</div>';
 }
@@ -866,7 +877,7 @@ function bookCard(novel){
   const id = escapeAttr(novel.id);
   return `<article class="book-card" role="button" tabindex="0" onclick="openNovel('${id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openNovel('${id}')}">
     ${coverMarkup(novel)}
-    <h3>${escapeHTML(novel.title)}</h3>
+    <h3>${escapeHTML(displayNovelTitle(novel))}</h3>
     <div class="book-author">লেখক: ${escapeHTML(author)}</div>
     <div class="book-meta">👁️ ${views}</div>
     </article>`;
@@ -874,7 +885,7 @@ function bookCard(novel){
 
 function featureCard(novel){
   return '<article class="feature">' + coverMarkup(novel, "cover") +
-    '<div><h3>' + escapeHTML(novel.title) + '</h3>' +
+    '<div><h3>' + escapeHTML(displayNovelTitle(novel)) + '</h3>' +
     '<p>লেখক: <a href="#" onclick="openAuthorProfile(\'' + escapeAttr(novel.author_id || "") + '\');return false">' + escapeHTML(novel.author_name || "GolpoVerse লেখক") + '</a></p>' +
     '<button class="btn" onclick="openNovel(\'' + escapeAttr(novel.id) + '\')">পড়ুন</button></div></article>';
 }
@@ -954,7 +965,7 @@ async function openNovel(id){
   currentNovel = novel;
   showPage("reader");
   const readerContent = byId("readerContent");
-  readerContent.innerHTML = '<h2>' + escapeHTML(novel.title) + '</h2>' +
+  readerContent.innerHTML = '<h2>' + escapeHTML(displayNovelTitle(novel)) + '</h2>' +
     '<p style="color:var(--red)">লেখক: ' + escapeHTML(novel.author_name || "GolpoVerse লেখক") + '</p>' +
     '<p style="margin:10px 0 18px">' + escapeHTML(novel.description || "") + '</p>' +
     '<h3>অধ্যায়সমূহ</h3>' +
