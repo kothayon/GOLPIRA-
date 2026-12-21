@@ -864,12 +864,12 @@ function bookCard(novel){
   const author = novel.author_name || "GolpoVerse লেখক";
   const views = Number(novel.content?.views ?? novel.views ?? 0);
   const id = escapeAttr(novel.id);
-  return '<article class="book-card" role="button" tabindex="0" onclick="openNovel(\\'' + id + '\\')" onkeydown="if(event.key===\\'Enter\\'||event.key===\\' \\'){event.preventDefault();openNovel(\\'' + id + '\\')}">' +
-    coverMarkup(novel) +
-    '<h3>' + escapeHTML(novel.title) + '</h3>' +
-    '<div class="book-author">লেখক: ' + escapeHTML(author) + '</div>' +
-    '<div class="book-meta">👁️ ' + views + '</div>' +
-    '</article>';
+  return `<article class="book-card" role="button" tabindex="0" onclick="openNovel('${id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openNovel('${id}')}">
+    ${coverMarkup(novel)}
+    <h3>${escapeHTML(novel.title)}</h3>
+    <div class="book-author">লেখক: ${escapeHTML(author)}</div>
+    <div class="book-meta">👁️ ${views}</div>
+    </article>`;
 }
 
 function featureCard(novel){
