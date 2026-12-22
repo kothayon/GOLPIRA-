@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101629">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
 <meta name="description" content="GolpoVerse — বাংলা উপন্যাস ও গল্প পড়ুন, লিখুন এবং প্রকাশ করুন।">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8610415009180456" crossorigin="anonymous"></script>
 <title>GolpoVerse — বাংলা উপন্যাস ও গল্প</title>
@@ -262,6 +266,7 @@ label{display:block;font-weight:600;font-size:13px}
   </nav>
   <div class="top-actions">
    <button class="navbtn" onclick="focusSearch()" aria-label="খুঁজুন">⌕ খুঁজুন</button>
+   <button id="installAppBtn" class="navbtn hidden" type="button" onclick="installGolpoVerseApp()">＋ App Install</button>
   </div>
  </div>
 </header>
@@ -1762,6 +1767,37 @@ function closeGolpiraReader() {
   document.getElementById("golpiraReader").style.display = "none";
   document.body.style.overflow = "";
 }
+
+// ===== GolpoVerse Installable PWA =====
+let deferredPwaInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredPwaInstallPrompt = event;
+  byId("installAppBtn")?.classList.remove("hidden");
+});
+window.addEventListener("appinstalled", () => {
+  deferredPwaInstallPrompt = null;
+  byId("installAppBtn")?.classList.add("hidden");
+});
+async function installGolpoVerseApp(){
+  if(!deferredPwaInstallPrompt){
+    alert("Chrome-এর মেনু (⋮) থেকে 'Install app' বা 'Add to Home screen' বেছে নিন।");
+    return;
+  }
+  deferredPwaInstallPrompt.prompt();
+  await deferredPwaInstallPrompt.userChoice;
+  deferredPwaInstallPrompt = null;
+  byId("installAppBtn")?.classList.add("hidden");
+}
+async function registerGolpoVersePWA(){
+  if(!("serviceWorker" in navigator)) return;
+  try{
+    await navigator.serviceWorker.register("./sw.js", {scope:"./"});
+  }catch(error){
+    console.warn("GolpoVerse PWA service worker registration failed:",error);
+  }
+}
+registerGolpoVersePWA();
 
 // Init — works whether this script loads before or after DOMContentLoaded.
 async function initializeGolpoVerse(){
