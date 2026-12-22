@@ -112,6 +112,9 @@ a{color:inherit;text-decoration:none}
 .book-author{color:var(--red);font-size:13px;margin:0 2px;font-weight:600}
 .book-meta{color:var(--muted);font-size:11px;margin:4px 2px 2px}
 
+/* GolpoVerse AdSense placements */
+.gv-ad-slot{grid-column:1/-1;display:flex;justify-content:center;align-items:center;min-width:0;width:100%;min-height:100px;margin:14px 0;padding:8px 0;overflow:hidden;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.gv-ad-slot ins.adsbygoogle{display:block;width:100%;min-height:90px}
 /* Empty / Notice */
 .empty{background:var(--paper);border:1px dashed var(--line);border-radius:15px;padding:35px 15px;text-align:center;color:var(--muted);grid-column:1/-1}
 .notice{padding:10px 12px;border-radius:10px;background:var(--soft);color:var(--navy);font-size:13px;margin:8px 0;overflow-wrap:anywhere}
@@ -1128,6 +1131,28 @@ function filteredNovels(query=""){
   });
 }
 
+function createGolpoVerseAd(){
+  return '<div class="gv-ad-slot" aria-label="বিজ্ঞাপন"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8610415009180456" data-ad-slot="5826630914" data-ad-format="auto" data-full-width-responsive="true"></ins></div>';
+}
+function activateGolpoVerseAds(root){
+  if(!root) return;
+  root.querySelectorAll('.adsbygoogle').forEach(ad=>{
+    if(ad.dataset.gvLoaded) return;
+    ad.dataset.gvLoaded='1';
+    try{ (window.adsbygoogle=window.adsbygoogle||[]).push({}); }
+    catch(err){ console.warn('AdSense slot not ready:',err); }
+  });
+}
+function insertGolpoVerseAd(container, afterCount){
+  if(!container || container.querySelector('.gv-ad-slot')) return;
+  const cards=container.querySelectorAll('.book-card');
+  if(cards.length < afterCount) return;
+  const ad=document.createElement('div');
+  ad.innerHTML=createGolpoVerseAd();
+  cards[afterCount-1].insertAdjacentElement('afterend',ad.firstElementChild);
+  activateGolpoVerseAds(container);
+}
+
 function renderBooks(){
   const query = byId("searchInput")?.value || "";
   const list = publicStoryCards(filteredNovels(query));
@@ -1142,12 +1167,15 @@ function renderBooks(){
   byId("featuredBooks").innerHTML = featured.length ? featured.map(featureCard).join("") : '<div class="empty">এখনও কোনো প্রকাশিত উপন্যাস পাওয়া যায়নি।</div>';
   byId("latestBooks").innerHTML = latest.length ? latest.map(bookCard).join("") : '<div class="empty">আরও নতুন উপন্যাস পাওয়া যায়নি।</div>';
   byId("popularBooks").innerHTML = popular.length ? popular.map(bookCard).join("") : '<div class="empty">জনপ্রিয় উপন্যাস পরে এখানে দেখানো হবে।</div>';
+  insertGolpoVerseAd(byId("latestBooks"),4);
+  insertGolpoVerseAd(byId("popularBooks"),4);
 }
 
 function renderAllBooks(){
   const q = (byId("allSearch")?.value || "").trim().toLocaleLowerCase();
   const list = publicStoryCards(allNovels.filter(n => [n.title, n.genre, n.description, n.author_name].join(" ").toLocaleLowerCase().includes(q)));
-  byId("allBooks").innerHTML = list.length ? list.map(bookCard).join("") : '<div class="empty">কোনো উপন্যাস পাওয়া যায়নি।</div>';
+  byId("allBooks").innerHTML = list.length ? list.map((novel,index) => (index>0 && index%6===0 ? createGolpoVerseAd() : '') + bookCard(novel)).join("") : '<div class="empty">কোনো উপন্যাস পাওয়া যায়নি।</div>';
+  activateGolpoVerseAds(byId("allBooks"));
 }
 
 async function openNovel(id){
