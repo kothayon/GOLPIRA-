@@ -696,6 +696,43 @@ async function replyContactMessage(id){
   await loadAdminMessages();
 }
 
+let gvLastPageMotion=-1;
+function playPageTransition(){
+ const page=document.querySelector("main.page");
+ if(!page||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const motions=[
+ [{opacity:0,transform:"translateY(34px) scale(.985)",filter:"blur(5px)"},{opacity:1,transform:"translateY(0) scale(1)",filter:"blur(0)"}],
+ [{opacity:0,transform:"translateX(42px)"},{opacity:1,transform:"translateX(0)"}],
+ [{opacity:0,transform:"translateX(-42px)"},{opacity:1,transform:"translateX(0)"}],
+ [{opacity:0,transform:"scale(.92)"},{opacity:1,transform:"scale(1)"}],
+ [{opacity:0,transform:"scale(1.06)",filter:"blur(8px)"},{opacity:1,transform:"scale(1)",filter:"blur(0)"}],
+ [{opacity:0,transform:"translateY(-28px)"},{opacity:1,transform:"translateY(0)"}],
+ [{opacity:0,transform:"translateY(24px) rotateX(7deg)",transformOrigin:"50% 0"},{opacity:1,transform:"translateY(0) rotateX(0)",transformOrigin:"50% 0"}],
+ [{opacity:0,transform:"translateY(20px) rotateX(-7deg)",transformOrigin:"50% 100%"},{opacity:1,transform:"translateY(0) rotateX(0)",transformOrigin:"50% 100%"}],
+ [{opacity:0,transform:"translateX(30px) rotate(1.5deg)"},{opacity:1,transform:"translateX(0) rotate(0)"}],
+ [{opacity:0,transform:"translateX(-30px) rotate(-1.5deg)"},{opacity:1,transform:"translateX(0) rotate(0)"}],
+ [{opacity:0,clipPath:"inset(0 0 100% 0)"},{opacity:1,clipPath:"inset(0 0 0 0)"}],
+ [{opacity:0,clipPath:"inset(0 100% 0 0)"},{opacity:1,clipPath:"inset(0 0 0 0)"}],
+ [{opacity:0,clipPath:"circle(0% at 50% 45%)"},{opacity:1,clipPath:"circle(150% at 50% 45%)"}],
+ [{opacity:0,clipPath:"inset(0 0 0 100%)"},{opacity:1,clipPath:"inset(0 0 0 0)"}],
+ [{opacity:0,transform:"perspective(900px) rotateY(12deg) translateX(20px)"},{opacity:1,transform:"perspective(900px) rotateY(0) translateX(0)"}],
+ [{opacity:0,transform:"perspective(900px) rotateY(-12deg) translateX(-20px)"},{opacity:1,transform:"perspective(900px) rotateY(0) translateX(0)"}],
+ [{opacity:0,transform:"perspective(900px) rotateX(10deg) scale(.97)"},{opacity:1,transform:"perspective(900px) rotateX(0) scale(1)"}],
+ [{opacity:0,transform:"translateY(45px) scale(.96)",filter:"brightness(1.4)"},{opacity:1,transform:"translateY(0) scale(1)",filter:"brightness(1)"}],
+ [{opacity:0,transform:"translateY(-18px) scale(1.03)",filter:"blur(3px)"},{opacity:1,transform:"translateY(0) scale(1)",filter:"blur(0)"}],
+ [{opacity:0,transform:"translateX(55px) scale(.97)"},{opacity:1,transform:"translateX(0) scale(1)"}],
+ [{opacity:0,transform:"translateX(-55px) scale(.97)"},{opacity:1,transform:"translateX(0) scale(1)"}],
+ [{opacity:0,transform:"scale(.96) rotate(-1deg)",filter:"blur(2px)"},{opacity:1,transform:"scale(1) rotate(0)",filter:"blur(0)"}],
+ [{opacity:0,transform:"scale(.96) rotate(1deg)",filter:"blur(2px)"},{opacity:1,transform:"scale(1) rotate(0)",filter:"blur(0)"}],
+ [{opacity:0,transform:"translateY(30px) skewY(2deg)"},{opacity:1,transform:"translateY(0) skewY(0)"}],
+ [{opacity:0,transform:"translateY(30px) scale(.94)",clipPath:"inset(8% 8% 8% 8% round 24px)"},{opacity:1,transform:"translateY(0) scale(1)",clipPath:"inset(0 0 0 0 round 0px)"}]
+ ];
+ let next=Math.floor(Math.random()*motions.length);
+ if(next===gvLastPageMotion)next=(next+1+Math.floor(Math.random()*(motions.length-1)))%motions.length;
+ gvLastPageMotion=next;
+ page.animate(motions[next],{duration:720,easing:"cubic-bezier(.2,.75,.25,1)",fill:"both"});
+}
+
 async function showPage(page){
   // Wait for Supabase to restore the saved session and role before deciding which navigation to show.
   if(page === "profile" && authRestorePromise && !authRestoreComplete){
@@ -716,6 +753,7 @@ async function showPage(page){
     const el = byId("nav" + n);
     if(el) el.classList.toggle("active", key === page);
   });
+  playPageTransition();
   window.scrollTo({top:0, behavior:"smooth"});
   if(page === "books") renderAllBooks();
   if(page === "profile") renderProfile();
