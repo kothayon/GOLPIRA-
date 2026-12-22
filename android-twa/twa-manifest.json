@@ -1,0 +1,24 @@
+{
+  "backgroundColor": "#f6f2e9",
+  "display": "standalone",
+  "enableNotifications": false,
+  "fallbackType": "customtabs",
+  "host": "golpaverse.vercel.app",
+  "iconUrl": "https://golpaverse.vercel.app/assets/golpoverse-logo.svg",
+  "launcherName": "GolpoVerse",
+  "name": "GolpoVerse — বাংলা গল্প ও উপন্যাস",
+  "navigationColor": "#101629",
+  "orientation": "any",
+  "packageId": "com.golpaverse.app",
+  "signingKey": {
+    "path": "./upload-keystore.jks",
+    "alias": "golpaverse"
+  },
+  "splashScreenFadeOutDuration": 300,
+  "startUrl": "/?source=android",
+  "themeColor": "#101629",
+  "themeColorDark": "#101629",
+  "webManifestUrl": "https://golpaverse.vercel.app/manifest.webmanifest",
+  "appVersion": "1.0.0",
+  "appVersionCode": 1
+}
