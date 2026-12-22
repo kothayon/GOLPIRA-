@@ -1952,8 +1952,20 @@ function mountGolpoVerseAI() {
   }
 
   async function publishLastAiStory() {
+    // Backfill from the visible chat for stories generated before persistence was added.
     if (!lastAiGeneratedStory || lastAiGeneratedStory.trim().length < 250) {
-      throw new Error("প্রকাশ করার মতো সম্পূর্ণ AI-লেখা গল্প পাওয়া যায়নি। আগে AI-কে গল্প লিখতে বলুন।");
+      const previousReplies = Array.from(messages.querySelectorAll(".gv-ai-assistant span"));
+      const previousStory = previousReplies
+        .map(node => (node.innerText || node.textContent || "").trim())
+        .filter(text => text.length >= 250)
+        .sort((a, b) => b.length - a.length)[0];
+      if (previousStory) {
+        lastAiGeneratedStory = previousStory;
+        try { localStorage.setItem(AI_STORY_STORAGE_KEY, lastAiGeneratedStory); } catch (_) {}
+      }
+    }
+    if (!lastAiGeneratedStory || lastAiGeneratedStory.trim().length < 250) {
+      throw new Error("প্রকাশ করার মতো সম্পূর্ণ AI-লেখা গল্প পাওয়া যায়নি। আগে AI-কে সম্পূর্ণ গল্প লিখতে বলুন, তারপর Publish koro লিখুন।");
     }
     await waitForSupabase();
     const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
