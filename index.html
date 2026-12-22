@@ -999,10 +999,10 @@ async function openNovel(id){
   const isOwner = currentUser && novel.author_id === currentUser.id;
   let query = supabaseClient.from("chapters").select("id,chapter_number,title,content,status,created_at").eq("novel_id", id).order("chapter_number", {ascending:true});
   if(!isOwner) query = query.eq("status", "published");
-  const {data, error} = await query;
+  const {data, error:chapterError} = await query;
   byId("chaptersLoadingNotice")?.remove();
-  if(error){
-    readerContent.insertAdjacentHTML("beforeend", '<div class="notice error">অধ্যায় লোড করা যায়নি: ' + escapeHTML(error.message) + '</div>');
+  if(chapterError){
+    readerContent.insertAdjacentHTML("beforeend", '<div class="notice error">অধ্যায় লোড করা যায়নি: ' + escapeHTML(chapterError.message) + '</div>');
     return;
   }
   const chapters = data || [];
