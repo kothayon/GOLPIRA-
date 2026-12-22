@@ -888,7 +888,7 @@ function episodeGroupInfo(novel){
   for(const pattern of patterns){
     const match = title.match(pattern);
     const base = (match?.[1] || "").replace(/[\s|–—-]+$/u,"").trim();
-    if(base.length >= 3) return {key:base.toLocaleLowerCase("bn").replace(/[\s\p{P}\p{S}]+/gu," ").trim(), title:base};
+    if(base.length >= 3){ const author=String(novel.author_name||"").trim().toLocaleLowerCase("bn"); const authorKey=author && author!=="অজানা" ? "|"+author.replace(/\s+/g," ") : ""; return {key:base.toLocaleLowerCase("bn").replace(/[\s\p{P}\p{S}]+/gu," ").trim()+authorKey, title:base}; }
   }
   return null;
 }
