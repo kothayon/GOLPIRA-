@@ -879,36 +879,36 @@ function dedupePublicNovels(rows){
   return [...chosen.values()];
 }
 function cleanStoryTitle(novel){
-  let title = displayNovelTitle(novel).replace(/^📖\\s*/u,"").trim();
+  let title = displayNovelTitle(novel).replace(/^📖\s*/u,"").trim();
   // Imported sites sometimes append view counters and writer names to the title field.
-  title = title.replace(/[\\s·|–—-]*[0-9০-৯]+(?:[.,][0-9০-৯]+)?\\s*(?:হাজার|লাখ|k|m)\\s*$/iu,"").trim();
+  title = title.replace(/[\s·|–—-]*[0-9০-৯]+(?:[.,][0-9০-৯]+)?\s*(?:হাজার|লাখ|k|m)\s*$/iu,"").trim();
   const author = String(novel?.author_name || "").trim();
   if(author && author !== "অজানা" && title.endsWith(author)) title = title.slice(0,-author.length).trim();
-  return title.replace(/^সম্পূর্ণ\\s*/u,"").replace(/\\s{2,}/g," ").trim();
+  return title.replace(/^সম্পূর্ণ\s*/u,"").replace(/\s{2,}/g," ").trim();
 }
 function episodeGroupInfo(novel){
   const title = cleanStoryTitle(novel);
   const patterns = [
-    /^(.*?)(?:\\s*[-–—:]?\\s*)(?:পর্ব|episode|ep\\.?|part)\\s*(?:নং\\s*)?[০-৯0-9]+(?:\\s*[/-]\\s*[০-৯0-9]+)?/iu,
-    /^(.*?)(?:\\s*[-–—:]?\\s*)(?:সিজন|season)\\s*[- ]?\\s*[০-৯0-9]+/iu,
-    /^(.*?)(?:\\s*[-–—:]?\\s*)(?:প্রথম|দ্বিতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|অষ্টম|নবম|দশম|শেষ|[০-৯0-9]+তম)\\s*খণ্ড/iu
+    /^(.*?)(?:\s*[-–—:]?\s*)(?:পর্ব|episode|ep\.?|part)\s*(?:নং\s*)?[০-৯0-9]+(?:\s*[/-]\s*[০-৯0-9]+)?/iu,
+    /^(.*?)(?:\s*[-–—:]?\s*)(?:সিজন|season)\s*[- ]?\s*[০-৯0-9]+/iu,
+    /^(.*?)(?:\s*[-–—:]?\s*)(?:প্রথম|দ্বিতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|অষ্টম|নবম|দশম|শেষ|[০-৯0-9]+তম)\s*খণ্ড/iu
   ];
   for(const pattern of patterns){
     const match = title.match(pattern);
-    const base = (match?.[1] || "").replace(/[\\s|–—-]+$/u,"").trim();
+    const base = (match?.[1] || "").replace(/[\s|–—-]+$/u,"").trim();
     if(base.length >= 3){
       const author=String(novel.author_name||"").trim().toLocaleLowerCase("bn");
-      const authorKey=author && author!=="অজানা" ? "|"+author.replace(/\\s+/g," ") : "";
-      return {key:base.toLocaleLowerCase("bn").replace(/[\\s\\p{P}\\p{S}]+/gu," ").trim()+authorKey,title:base,base};
+      const authorKey=author && author!=="অজানা" ? "|"+author.replace(/\s+/g," ") : "";
+      return {key:base.toLocaleLowerCase("bn").replace(/[\s\p{P}\p{S}]+/gu," ").trim()+authorKey,title:base,base};
     }
   }
   return null;
 }
 function episodeSortNumber(novel){
   const title=cleanStoryTitle(novel);
-  const m = title.match(/(?:পর্ব|episode|ep\\.?|part|সিজন|season|প্রথম|দ্বিতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|অষ্টম|নবম|দশম)\\s*[- ]?([০-৯0-9]+)/iu);
+  const m = title.match(/(?:পর্ব|episode|ep\.?|part|সিজন|season|প্রথম|দ্বিতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|অষ্টম|নবম|দশম)\s*[- ]?([০-৯0-9]+)/iu);
   if(!m) {
-    const word = title.match(/(প্রথম|দ্বিতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|অষ্টম|নবম|দশম)\\s*খণ্ড/iu)?.[1];
+    const word = title.match(/(প্রথম|দ্বিতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|অষ্টম|নবম|দশম)\s*খণ্ড/iu)?.[1];
     const order = ["প্রথম","দ্বিতীয়","তৃতীয়","চতুর্থ","পঞ্চম","ষষ্ঠ","সপ্তম","অষ্টম","নবম","দশম"].indexOf(word);
     return order >= 0 ? order+1 : 999999;
   }
@@ -916,7 +916,7 @@ function episodeSortNumber(novel){
 }
 function publicStoryCards(rows){
   const groups = new Map();
-  const normalized = (value) => String(value||"").toLocaleLowerCase("bn").replace(/[\\s\\p{P}\\p{S}]+/gu," ").trim();
+  const normalized = (value) => String(value||"").toLocaleLowerCase("bn").replace(/[\s\p{P}\p{S}]+/gu," ").trim();
   (rows || []).forEach(novel=>{
     const info = episodeGroupInfo(novel);
     if(!info) return;
@@ -930,12 +930,12 @@ function publicStoryCards(rows){
     if(group.items.length === 1){
       const seed=group.items[0];
       let host="";
-      try{host=new URL(seed.source_url||"").hostname.replace(/^www\\./,"");}catch{}
+      try{host=new URL(seed.source_url||"").hostname.replace(/^www\./,"");}catch{}
       const base=normalized(group.base);
       const first=(rows||[]).find(candidate=>{
         if(String(candidate.id)===String(seed.id) || episodeGroupInfo(candidate)) return false;
         let candidateHost="";
-        try{candidateHost=new URL(candidate.source_url||"").hostname.replace(/^www\\./,"");}catch{}
+        try{candidateHost=new URL(candidate.source_url||"").hostname.replace(/^www\./,"");}catch{}
         const candidateTitle=normalized(cleanStoryTitle(candidate));
         return host && candidateHost===host && candidateTitle.startsWith(base) && candidateTitle.length<=base.length+45;
       });
