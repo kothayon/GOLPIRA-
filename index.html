@@ -1934,6 +1934,52 @@ function mountGolpoVerseAI() {
     launcher.style.display = "block";
   };
 
+  let lastAiGeneratedStory = "";
+
+  function isPublishCommand(value) {
+    return /(?:publish|প্রকাশ|পাবলিশ|প্রকাশিত|পোস্ট)\s*(?:করো|কর|দাও|করে দাও|করতে চাই)?/i.test(value.trim());
+  }
+
+  function getStoryTitle(story) {
+    const firstLine = String(story || "").split(/\r?\n/).map(line => line.trim()).find(Boolean) || "";
+    const cleaned = firstLine.replace(/^#+\s*/, "").replace(/^\*\*(.*)\*\*$/, "$1").replace(/^শিরোনাম\s*[:：-]\s*/i, "").replace(/^["'“”]+|["'“”]+$/g, "").trim();
+    if (cleaned && cleaned.length <= 90 && !/^(অবশ্যই|নিশ্চয়ই|এই নাও|গল্পটি|নিচে|here is|sure)/i.test(cleaned)) return cleaned;
+    return "AI-রচিত গল্প " + new Date().toLocaleDateString("bn-BD");
+  }
+
+  async function publishLastAiStory() {
+    if (!lastAiGeneratedStory || lastAiGeneratedStory.trim().length < 250) {
+      throw new Error("প্রকাশ করার মতো সম্পূর্ণ AI-লেখা গল্প পাওয়া যায়নি। আগে AI-কে গল্প লিখতে বলুন।");
+    }
+    await waitForSupabase();
+    const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+    if (sessionError) throw sessionError;
+    const user = sessionData?.session?.user;
+    if (!user) throw new Error("গল্প প্রকাশ করতে আগে Login করুন।");
+
+    const title = getStoryTitle(lastAiGeneratedStory);
+    const storyContent = lastAiGeneratedStory.trim();
+    const slug = title.toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]+/gi, "-").replace(/^-|-$/g, "") + "-" + Date.now().toString(36);
+    const { data: novel, error: novelError } = await supabaseClient.from("novels").insert({
+      title, slug, genre: "গল্প", description: storyContent.slice(0, 240),
+      author_id: user.id, status: "published", visibility: "public",
+      published_at: new Date().toISOString()
+    }).select("id").single();
+    if (novelError) throw novelError;
+
+    const { error: chapterError } = await supabaseClient.from("chapters").insert({
+      novel_id: novel.id, author_id: user.id, chapter_number: 1,
+      title, content: storyContent, status: "published"
+    });
+    if (chapterError) {
+      await supabaseClient.from("novels").update({ status: "draft", visibility: "private" }).eq("id", novel.id).eq("author_id", user.id);
+      throw new Error("গল্পের খসড়া তৈরি হয়েছে, কিন্তু অধ্যায় প্রকাশ হয়নি: " + chapterError.message);
+    }
+    lastAiGeneratedStory = "";
+    await loadPublicNovels();
+    return title;
+  }
+
   async function sendMessage() {
     const message = input.value.trim();
     if (!message || send.disabled) return;
@@ -1943,8 +1989,28 @@ function mountGolpoVerseAI() {
     }
 
     send.disabled = true;
-    send.textContent = "উত্তর তৈরি হচ্ছে...";
+    send.textContent = "প্রসেস হচ্ছে...";
     addMessage("আপনি", message);
+
+    if (isPublishCommand(message)) {
+      const pendingPublish = addMessage("AI", "আপনার AI-লেখা গল্প প্রকাশ করা হচ্ছে…", "#6846d9");
+      try {
+        const title = await publishLastAiStory();
+        renderAiText(pendingPublish.lastChild, "সফল! “" + title + "” গল্পটি আপনার নামে Public হিসেবে প্রকাশিত হয়েছে। এখন পাঠকেরা পড়তে পারবেন।");
+        await refreshCredits();
+      } catch (error) {
+        pendingPublish.lastChild.textContent = error.message || "গল্প প্রকাশ করা যায়নি।";
+        pendingPublish.lastChild.style.color = "red";
+      } finally {
+        send.disabled = false;
+        send.textContent = "Send";
+        messages.scrollTop = messages.scrollHeight;
+      }
+      input.value = "";
+      return;
+    }
+
+    send.textContent = "উত্তর তৈরি হচ্ছে...";
     const pending = addMessage("AI", "উত্তর তৈরি হচ্ছে…", "#6846d9");
 
     try {
@@ -1972,6 +2038,9 @@ function mountGolpoVerseAI() {
       if (!data?.success || !data?.answer) throw new Error(data?.error || "AI থেকে উত্তর পাওয়া যায়নি।");
 
       renderAiText(pending.lastChild, data.answer);
+      if (data.answer.trim().length >= 250 && /[।.!?]/.test(data.answer)) {
+        lastAiGeneratedStory = data.answer.trim();
+      }
       input.value = "";
       await refreshCredits();
     } catch (error) {
