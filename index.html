@@ -1991,6 +1991,9 @@ function mountGolpoVerseAI() {
     send.disabled = true;
     send.textContent = "প্রসেস হচ্ছে...";
     addMessage("আপনি", message);
+    // Clear the composer immediately after the message is added to chat.
+    input.value = "";
+    input.style.height = "";
 
     if (isPublishCommand(message)) {
       const pendingPublish = addMessage("AI", "আপনার AI-লেখা গল্প প্রকাশ করা হচ্ছে…", "#6846d9");
@@ -2041,7 +2044,6 @@ function mountGolpoVerseAI() {
       if (data.answer.trim().length >= 250 && /[।.!?]/.test(data.answer)) {
         lastAiGeneratedStory = data.answer.trim();
       }
-      input.value = "";
       await refreshCredits();
     } catch (error) {
       pending.lastChild.textContent = error.message || "অজানা সমস্যা হয়েছে।";
