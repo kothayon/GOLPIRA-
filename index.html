@@ -1979,9 +1979,9 @@ function mountGolpoVerseAI() {
   })();
 
   function isPublishCommand(value) {
-    const command = value.trim();
-    return /(?:^|\\s)(?:publish|post)(?:\\s+(?:koro|kore\\s*dao|kore\\s*din|korun|it|this|now))?\\s*$/i.test(command)
-      || /(?:প্রকাশ|পাবলিশ|প্রকাশিত|পোস্ট)\\s*(?:করো|কর|দাও|করে\\s*দাও|করতে\\s*চাই)?\\s*$/i.test(command);
+    const command = String(value || "").trim().toLowerCase().replace(/[.!?。！？]+$/g, "").replace(/\s+/g, " ");
+    return /^(?:publish|post)(?:\s+(?:koro|kore dao|kore din|korun|it|this|now))?$/.test(command)
+      || /^(?:প্রকাশ|পাবলিশ|প্রকাশিত|পোস্ট)(?:\s*(?:করো|কর|দাও|করে দাও|করতে চাই))?$/.test(command);
   }
 
   function getStoryTitle(story) {
