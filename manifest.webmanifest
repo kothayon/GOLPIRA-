@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "GolpoVerse — বাংলা গল্প ও উপন্যাস",
+  "short_name": "GolpoVerse",
+  "description": "বাংলা গল্প ও উপন্যাস পড়ুন, লিখুন এবং প্রকাশ করুন।",
+  "lang": "bn",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f2e9",
+  "theme_color": "#101629",
+  "icons": [
+    {
+      "src": "./assets/golpoverse-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
