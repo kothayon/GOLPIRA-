@@ -878,6 +878,64 @@ function dedupePublicNovels(rows){
   }
   return [...chosen.values()];
 }
+function episodeGroupInfo(novel){
+  const title = displayNovelTitle(novel).replace(/^📖\s*/u,"").trim();
+  const patterns = [
+    /^(.*?)(?:\s*[-–—:]?\s*)(?:পর্ব|episode|ep\.?|part)\s*(?:নং\s*)?[০-৯0-9]+(?:\s*[/-]\s*[০-৯0-9]+)?/iu,
+    /^(.*?)(?:\s*[-–—:]?\s*)(?:সিজন|season)\s*[- ]?\s*[০-৯0-9]+/iu,
+    /^(.*?)(?:\s*[-–—:]?\s*)(?:প্রথম|দ্বিতীয়|তৃতীয়|চতুর্থ|পঞ্চম|শেষ)\s*খণ্ড/iu
+  ];
+  for(const pattern of patterns){
+    const match = title.match(pattern);
+    const base = (match?.[1] || "").replace(/[\s|–—-]+$/u,"").trim();
+    if(base.length >= 3) return {key:base.toLocaleLowerCase("bn").replace(/[\s\p{P}\p{S}]+/gu," ").trim(), title:base};
+  }
+  return null;
+}
+function episodeSortNumber(novel){
+  const m = displayNovelTitle(novel).match(/(?:পর্ব|episode|ep\.?|part|সিজন|season)\s*[- ]?\s*([০-৯0-9]+)/iu);
+  if(!m) return 999999;
+  return Number(m[1].replace(/[০-৯]/g,d=>String("০১২৩৪৫৬৭৮৯".indexOf(d))))||999999;
+}
+function publicStoryCards(rows){
+  const groups = new Map();
+  (rows || []).forEach(novel=>{
+    const info = episodeGroupInfo(novel);
+    if(!info) return;
+    if(!groups.has(info.key)) groups.set(info.key,{title:info.title,items:[]});
+    groups.get(info.key).items.push(novel);
+  });
+  const groupedIds = new Set(), cards = [];
+  groups.forEach(group=>{
+    if(group.items.length < 2) return;
+    group.items.sort((a,b)=>episodeSortNumber(a)-episodeSortNumber(b));
+    group.items.forEach(n=>groupedIds.add(String(n.id)));
+    cards.push({_episodeGroup:true,id:"episode-group-"+group.items.map(n=>n.id).join(","),title:group.title,author_name:group.items[0].author_name,cover_url:group.items.find(n=>n.cover_url)?.cover_url,views:group.items.reduce((sum,n)=>sum+(Number(n.views)||0),0),items:group.items});
+  });
+  (rows || []).forEach(n=>{if(!groupedIds.has(String(n.id))) cards.push(n);});
+  return cards;
+}
+function openEpisodeGroup(groupId){
+  const ids=String(groupId||"").replace(/^episode-group-/,"").split(",");
+  const items=ids.map(id=>allNovels.find(n=>String(n.id)===id)).filter(Boolean);
+  if(items.length<2) return;
+  const overlay=document.createElement("div"); overlay.id="episodeGroupOverlay";
+  overlay.style.cssText="position:fixed;inset:0;z-index:100000;background:#101629d9;overflow:auto;padding:18px;";
+  const panel=document.createElement("section");
+  panel.style.cssText="max-width:680px;margin:28px auto;background:#fffdf8;color:#182033;border-radius:18px;padding:18px;box-shadow:0 15px 50px #0005;";
+  const heading=document.createElement("h2"); heading.textContent=episodeGroupInfo(items[0])?.title||displayNovelTitle(items[0]);
+  const sub=document.createElement("p"); sub.textContent="একই গল্পের "+items.length+"টি পর্ব/খণ্ড"; sub.style.cssText="color:#8f3045;margin:5px 0 14px;";
+  const close=document.createElement("button"); close.className="btn dark"; close.textContent="বন্ধ করুন"; close.onclick=()=>overlay.remove();
+  panel.append(heading,sub,close);
+  items.forEach((novel,index)=>{
+    const row=document.createElement("div"); row.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid #e7e0d4;";
+    const label=document.createElement("strong"); label.textContent=(index+1)+". "+displayNovelTitle(novel);
+    const button=document.createElement("button"); button.className="small-btn"; button.textContent="খুলুন"; button.onclick=()=>{overlay.remove();openNovel(novel.id);};
+    row.append(label,button); panel.append(row);
+  });
+  overlay.addEventListener("click",event=>{if(event.target===overlay)overlay.remove();});
+  overlay.append(panel); document.body.append(overlay);
+}
 
 function coverMarkup(novel, cls="book-cover"){
   return '<div class="' + cls + '">' + safeImage(novel.cover_url, novel.title) + '</div>';
@@ -890,23 +948,22 @@ function displayNovelAuthor(novel){
 }
 
 function bookCard(novel){
-  const author = displayNovelAuthor(novel);
-  const views = Number(novel.content?.views ?? novel.views ?? 0);
-  const id = escapeAttr(novel.id);
-  return `<article class="book-card" role="button" tabindex="0" onclick="openNovel('${id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openNovel('${id}')}">
-    ${coverMarkup(novel)}
-    <h3 style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere">${escapeHTML(displayNovelTitle(novel))}</h3>
-    <div class="book-author" style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere">${escapeHTML(author)}</div>
-    <div class="book-meta">👁️ ${views}</div>
-    </article>`;
+  if(novel._episodeGroup){
+    const id=escapeAttr(novel.id);
+    return '<article class="book-card" role="button" tabindex="0" onclick="openEpisodeGroup(\''+id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openEpisodeGroup(\''+id+'\')}">' +
+      coverMarkup(novel) + '<h3>'+escapeHTML(novel.title)+'</h3><div class="book-author">'+escapeHTML(displayNovelAuthor(novel))+'</div><div class="book-meta">📚 মোট '+novel.items.length+'টি পর্ব/খণ্ড</div></article>';
+  }
+  const author=displayNovelAuthor(novel), views=Number(novel.content?.views??novel.views??0), id=escapeAttr(novel.id);
+  return '<article class="book-card" role="button" tabindex="0" onclick="openNovel(\''+id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openNovel(\''+id+'\')}">' +
+    coverMarkup(novel) + '<h3 style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere">'+escapeHTML(displayNovelTitle(novel))+'</h3>' +
+    '<div class="book-author">'+escapeHTML(author)+'</div><div class="book-meta">👁️ '+views+'</div></article>';
 }
 
 function featureCard(novel){
-  const author = displayNovelAuthor(novel);
-  return '<article class="feature">' + coverMarkup(novel, "cover") +
-    '<div><h3>' + escapeHTML(displayNovelTitle(novel)) + '</h3>' +
-    '<p>' + escapeHTML(author) + '</p>' +
-    '<button class="btn" onclick="openNovel(\'' + escapeAttr(novel.id) + '\')">পড়ুন</button></div></article>';
+  if(novel._episodeGroup){
+    return '<article class="feature">'+coverMarkup(novel,"cover")+'<div><h3>'+escapeHTML(novel.title)+'</h3><p>একই গল্পের '+novel.items.length+'টি পর্ব/খণ্ড</p><button class="btn" onclick="openEpisodeGroup(\''+escapeAttr(novel.id)+'\')">পর্ব দেখুন</button></div></article>';
+  }
+  return '<article class="feature">'+coverMarkup(novel,"cover")+'<div><h3>'+escapeHTML(displayNovelTitle(novel))+'</h3><p>'+escapeHTML(displayNovelAuthor(novel))+'</p><button class="btn" onclick="openNovel(\''+escapeAttr(novel.id)+'\')">পড়ুন</button></div></article>';
 }
 
 async function loadPublicNovels(){
@@ -923,7 +980,7 @@ async function loadPublicNovels(){
     const request = supabaseClient.from("novels")
       .select("id,title,slug,description,cover_url,genre,views,created_at,published_at,author_id,author_name,source_url,external_story_url,is_external")
       .eq("status","published").eq("visibility","public")
-      .order("created_at",{ascending:false}).limit(80);
+      .order("created_at",{ascending:false}).limit(1000);
     const timeout = new Promise((_,reject)=>{
       timer=setTimeout(()=>reject(new Error("Supabase সংযোগে দেরি হচ্ছে। ৩০ সেকেন্ডেও উত্তর আসেনি—ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।")),30000);
     });
@@ -955,7 +1012,7 @@ function filteredNovels(query=""){
 
 function renderBooks(){
   const query = byId("searchInput")?.value || "";
-  const list = filteredNovels(query);
+  const list = publicStoryCards(filteredNovels(query));
   const featured = list.slice(0,5);
   const used = new Set(featured.map(n => String(n.id)));
   const latest = list.filter(n => !used.has(String(n.id))).slice(0,4);
@@ -971,7 +1028,7 @@ function renderBooks(){
 
 function renderAllBooks(){
   const q = (byId("allSearch")?.value || "").trim().toLocaleLowerCase();
-  const list = allNovels.filter(n => [n.title, n.genre, n.description, n.author_name].join(" ").toLocaleLowerCase().includes(q));
+  const list = publicStoryCards(allNovels.filter(n => [n.title, n.genre, n.description, n.author_name].join(" ").toLocaleLowerCase().includes(q)));
   byId("allBooks").innerHTML = list.length ? list.map(bookCard).join("") : '<div class="empty">কোনো উপন্যাস পাওয়া যায়নি।</div>';
 }
 
