@@ -947,7 +947,8 @@ function publicStoryCards(rows){
       const first=sourceRows.find(candidate=>{
         if(String(candidate.id)===String(seed.id)||episodeGroupInfo(candidate)) return false;
         let host="";try{host=new URL(candidate.source_url||"").hostname.replace(/^www\./,"").toLowerCase()}catch{}
-        return group.host && host===group.host && normalized(cleanStoryTitle(candidate))===base;
+        const candidateBase=normalized(cleanStoryTitle(candidate));
+        return group.host && host===group.host && candidateBase.startsWith(base) && candidateBase.length<=base.length+40;
       });
       if(first) group.items.push(first);
     }
