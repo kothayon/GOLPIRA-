@@ -28,6 +28,9 @@ jobs:
       - name: Install Bubblewrap
         run: npm install --global @bubblewrap/cli
 
+      - name: Configure Bubblewrap Android SDK paths
+        run: bubblewrap updateConfig --jdkPath="$JAVA_HOME" --androidSdkPath="$ANDROID_HOME"
+
       - name: Generate Android project
         run: bubblewrap update --skipVersionUpgrade --manifest=android-twa
 
