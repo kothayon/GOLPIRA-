@@ -502,6 +502,9 @@ label{display:block;font-weight:600;font-size:13px}
 <button class="btn dark" id="approveAllPendingButton" onclick="approveAllPendingImports()" style="width:100%;margin:15px 0;">সব প্রস্তুত Pending গল্প Approve করুন</button>
 
 <div id="pendingImportsList"></div>
+<div style="margin:20px 0;padding-top:14px;border-top:1px solid var(--border,#ddd)">
+<h3>সব Post পরিচালনা</h3><p style="color:var(--muted)">যেকোনো লেখকের পোস্ট Hide, Restore অথবা স্থায়ীভাবে Delete করুন।</p>
+<button class="btn light" type="button" onclick="loadAdminPosts()">সব Post Refresh</button><div id="adminPostsList" style="margin-top:12px"></div></div>
    
 <hr style="margin:20px 0;">
 <h3>✉ Contact Admin — Inbox</h3>
@@ -1357,6 +1360,27 @@ async function approveAllPendingImports(){
   }
 }
 
+async function loadAdminPosts(){
+ const area=byId("adminPostsList");if(!area)return;area.textContent="সব পোস্ট লোড হচ্ছে...";
+ try{const {data,error}=await supabaseClient.from("novels").select("id,title,author_name,status,created_at").order("created_at",{ascending:false}).limit(300);if(error)throw error;
+ if(!data?.length){area.textContent="কোনো পোস্ট নেই।";return;}
+ area.innerHTML=data.map(n=>'<div class="novel-row" style="margin:10px 0;padding:12px"><strong>'+escapeHTML(n.title||"শিরোনাম নেই")+'</strong><p>লেখক: '+escapeHTML(n.author_name||"অজানা")+' · '+escapeHTML(n.status||"")+'</p><div class="row-actions">'+(n.status==="published"?'<button class="small-btn" onclick="adminSetPostStatus(\''+escapeAttr(n.id)+'\',\'draft\')">Hide / সরিয়ে রাখুন</button>':'<button class="small-btn" onclick="adminSetPostStatus(\''+escapeAttr(n.id)+'\',\'published\')">Restore / ফিরিয়ে আনুন</button>')+'<button class="small-btn" style="background:#b42318;color:white" onclick="adminDeletePost(\''+escapeAttr(n.id)+'\',\''+escapeAttr(n.title||"এই পোস্ট")+'\')">স্থায়ী Delete</button></div></div>').join("");
+ }catch(e){area.textContent="Post লোড হয়নি: "+e.message;}
+}
+async function adminSetPostStatus(id,status){
+ if(!confirm(status==="published"?"পোস্টটি আবার প্রকাশ করবেন?":"পোস্টটি সাময়িকভাবে সরিয়ে রাখবেন?"))return;
+ try{const patch={status,updated_at:new Date().toISOString()};if(status==="published")patch.published_at=new Date().toISOString();
+ const {error}=await supabaseClient.from("novels").update(patch).eq("id",id);if(error)throw error;
+ await loadAdminPosts();await loadPublicNovels();alert("পোস্টের অবস্থা পরিবর্তন হয়েছে।");
+ }catch(e){alert("কাজটি হয়নি: "+e.message);}
+}
+async function adminDeletePost(id,title){
+ if(!confirm('"'+title+'" ও সব অধ্যায় স্থায়ীভাবে Delete হবে। ফিরিয়ে আনা যাবে না। নিশ্চিত?'))return;
+ try{const {error:ce}=await supabaseClient.from("chapters").delete().eq("novel_id",id);if(ce)throw ce;
+ const {error}=await supabaseClient.from("novels").delete().eq("id",id);if(error)throw error;
+ await loadAdminPosts();await loadPublicNovels();alert("পোস্ট স্থায়ীভাবে মুছে ফেলা হয়েছে।");
+ }catch(e){alert("Delete হয়নি: "+e.message);}
+}
 async function loadPendingImports(){
   const area = byId("pendingImportsList"); area.textContent = "Pending গল্প লোড হচ্ছে...";
   const {data, error} = await supabaseClient.from("pending_imports").select("id,import_type,source_name,source_url,title,author_name,status,created_at,cover_url").eq("status","pending").order("created_at",{ascending:false});
