@@ -610,7 +610,7 @@ function escapeAttr(value){ return escapeHTML(value); }
 
 function safeImage(url, title){
   if(url && /^https?:\/\//i.test(url)){
-    return '<img src="' + escapeAttr(url) + '" alt="' + escapeAttr(title) + '" loading="lazy" onerror="this.style.display=\'none\'">';
+    return '<img src="' + escapeAttr(url) + '" alt="' + escapeAttr(title) + '" loading="lazy" onerror="this.onerror=null;this.parentElement.innerHTML=\'<span>✧<br>G</span>\'">';
   }
   return '<span>✧<br>G</span>';
 }
@@ -859,16 +859,12 @@ async function restoreSession(){
 function displayNovelTitle(novel){
   let title = String(novel?.title || "শিরোনাম নেই").trim();
   const author = String(novel?.author_name || "").trim();
-  // Remove catalog labels and view-count fragments appended by source websites.
-  title = title.replace(/^সম্পূর্ণ\s*/u, "").replace(/^সম্পূর্ণ\s*/u, "").trim();
+  title = title.replace(/^সম্পূর্ণ\s*/u, "").trim();
   title = title.replace(/\s*[|–—-]\s*(?:Golponir|Kathgolap|বাংলা লাইব্রেরি|Bangla Library).*$/i, "").trim();
-  title = title.replace(/\s*[0-9০-৯]+(?:[.,][0-9০-৯]+)?\s*(?:হাজার|লাখ|k|m)\s*$/iu, "").trim();
-  if(author && author !== "অজানা" && title.endsWith(author)){
-    title = title.slice(0, -author.length).trim().replace(/[|–—-]\s*$/u, "").trim();
-  }
-  // Keep imported cards readable when the source concatenates title + author + views.
-  title = title.replace(/(?:সম্পূর্ণ|উপন্যাস)\s*/gu, "").replace(/\s{2,}/g, " ").trim();
-  return title || "শিরোনাম নেই";
+  title = title.replace(/[\s·|–—-]*[0-9০-৯]+(?:[.,][0-9০-৯]+)?\s*(?:হাজার|লাখ|k|m)\s*$/iu, "").trim();
+  if(author && author !== "অজানা" && title.endsWith(author)) title = title.slice(0,-author.length).trim().replace(/[|–—-]\s*$/u,"").trim();
+  title = title.replace(/\s{2,}/g," ").trim();
+  return title.length > 82 ? title.slice(0,79).trimEnd()+"…" : (title || "শিরোনাম নেই");
 }
 
 function dedupePublicNovels(rows){
@@ -876,13 +872,9 @@ function dedupePublicNovels(rows){
   for(const novel of (rows || [])){
     const title = displayNovelTitle(novel).toLocaleLowerCase("bn").replace(/[\s\p{P}\p{S}]+/gu," ").trim();
     const author = String(novel.author_name || "").toLocaleLowerCase("bn").replace(/\s+/g," ").trim();
-    let host = "";
-    try { host = new URL(novel.source_url || novel.external_story_url || "").hostname.replace(/^www\./,"").toLowerCase(); } catch {}
-    const key = [host,title,author].join("|");
+    const key = title + "|" + (author && author !== "অজানা" ? author : "");
     const previous = chosen.get(key);
-    if(!previous || (!previous.cover_url && novel.cover_url) || (previous.author_name === "অজানা" && author !== "অজানা")){
-      chosen.set(key,novel);
-    }
+    if(!previous || (!previous.cover_url && novel.cover_url) || (previous.author_name === "অজানা" && author !== "অজানা")) chosen.set(key,novel);
   }
   return [...chosen.values()];
 }
@@ -903,8 +895,8 @@ function bookCard(novel){
   const id = escapeAttr(novel.id);
   return `<article class="book-card" role="button" tabindex="0" onclick="openNovel('${id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openNovel('${id}')}">
     ${coverMarkup(novel)}
-    <h3>${escapeHTML(displayNovelTitle(novel))}</h3>
-    <div class="book-author">${escapeHTML(author)}</div>
+    <h3 style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere">${escapeHTML(displayNovelTitle(novel))}</h3>
+    <div class="book-author" style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere">${escapeHTML(author)}</div>
     <div class="book-meta">👁️ ${views}</div>
     </article>`;
 }
@@ -1033,6 +1025,21 @@ async function openNovel(id){
   }
 }
 
+function chapterText(value){
+  if(value == null) return "এই অধ্যায়ে লেখা যোগ করা হয়নি।";
+  if(typeof value === "string"){
+    const trimmed = value.trim();
+    if((trimmed.startsWith("{") && trimmed.endsWith("}")) || (trimmed.startsWith("[") && trimmed.endsWith("]"))){
+      try { return chapterText(JSON.parse(trimmed)); } catch {}
+    }
+    return value;
+  }
+  if(typeof value === "object"){
+    for(const key of ["text","content","body","html","chapter","description"]) if(value[key] != null) return chapterText(value[key]);
+    return Object.values(value).filter(v=>typeof v==="string").join("\n\n") || "এই অধ্যায়ের লেখা পাওয়া যায়নি।";
+  }
+  return String(value);
+}
 function readChapter(ch, chapters=[], index=0){
   const existing = byId("chapterReader");
   if(existing) existing.remove();
@@ -1041,7 +1048,7 @@ function readChapter(ch, chapters=[], index=0){
   const h = document.createElement("h2");
   h.textContent = "পর্ব " + ch.chapter_number + " — " + ch.title;
   const body = document.createElement("div");
-  body.className = "reader"; body.textContent = ch.content || "এই অধ্যায়ে লেখা যোগ করা হয়নি।";
+  body.className = "reader"; body.textContent = chapterText(ch.content);
   box.append(h, body);
   if(chapters.length > 1){
     const nav = document.createElement("div");
@@ -1521,7 +1528,7 @@ function showGolpiraChapter(index) {
     </div>
   `;
 
-  content.querySelector(".reader-content").textContent = chapter.content || "এই অধ্যায়ের লেখা পাওয়া যায়নি।";
+  content.querySelector(".reader-content").textContent = chapterText(chapter.content);
   content.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -1530,26 +1537,32 @@ function closeGolpiraReader() {
   document.body.style.overflow = "";
 }
 
-// Init
-document.addEventListener("DOMContentLoaded", async () => {
+// Init — works whether this script loads before or after DOMContentLoaded.
+async function initializeGolpoVerse(){
+  if(window.__golpoVerseInitialized) return;
+  window.__golpoVerseInitialized = true;
   try{
-    if(window.supabase && typeof window.supabase.createClient === "function"){
-      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      supabaseClient.auth.onAuthStateChange((event, session) => {
-        currentUser = session?.user || null;
-        if(event === "SIGNED_OUT") currentProfile = null;
-        if(event === "PASSWORD_RECOVERY"){
-          showPage("writer"); byId("authPanel").classList.remove("hidden"); byId("loginForm").classList.add("hidden"); byId("signupForm").classList.add("hidden"); byId("passwordResetForm").classList.remove("hidden");
-        }
-      });
-    }
-  }catch(e){ console.error("Supabase init error:", e); }
-  // Start role/session restoration immediately so Profile cannot render as Writer during data loading.
+    if(!window.supabase || typeof window.supabase.createClient !== "function") throw new Error("Supabase JS লাইব্রেরি লোড হয়নি। ইন্টারনেট/CDN পরীক্ষা করুন।");
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      currentUser = session?.user || null;
+      if(event === "SIGNED_OUT") currentProfile = null;
+      if(event === "PASSWORD_RECOVERY"){
+        showPage("writer"); byId("authPanel").classList.remove("hidden"); byId("loginForm").classList.add("hidden"); byId("signupForm").classList.add("hidden"); byId("passwordResetForm").classList.remove("hidden");
+      }
+    });
+  }catch(e){
+    console.error("Supabase init error:",e);
+    ["featuredBooks","latestBooks","popularBooks"].forEach(id=>{const el=byId(id);if(el)el.innerHTML='<div class="empty">Supabase সংযোগ তৈরি হয়নি। পেজ রিফ্রেশ করুন।</div>';});
+    return;
+  }
   authRestorePromise = restoreSession();
-  try{ await Promise.all([loadPublicNovels(), authRestorePromise]); }
+  try{ await Promise.all([loadPublicNovels(),authRestorePromise]); }
   catch(e){ console.error("Initial page load failed:",e); }
   finally{ authRestoreComplete = true; }
-});
+}
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded",initializeGolpoVerse,{once:true});
+else initializeGolpoVerse();
   
 // ===== GOLPOVERSE AI CHAT =====
 document.addEventListener("DOMContentLoaded", () => {
