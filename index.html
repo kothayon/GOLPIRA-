@@ -1941,7 +1941,9 @@ function mountGolpoVerseAI() {
   })();
 
   function isPublishCommand(value) {
-    return /(?:publish|প্রকাশ|পাবলিশ|প্রকাশিত|পোস্ট)\s*(?:করো|কর|দাও|করে দাও|করতে চাই)?/i.test(value.trim());
+    const command = value.trim();
+    return /(?:^|\\s)(?:publish|post)(?:\\s+(?:koro|kore\\s*dao|kore\\s*din|korun|it|this|now))?\\s*$/i.test(command)
+      || /(?:প্রকাশ|পাবলিশ|প্রকাশিত|পোস্ট)\\s*(?:করো|কর|দাও|করে\\s*দাও|করতে\\s*চাই)?\\s*$/i.test(command);
   }
 
   function getStoryTitle(story) {
