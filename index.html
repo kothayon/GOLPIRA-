@@ -1745,6 +1745,11 @@ function mountGolpoVerseAI() {
 }
 @media(max-width:360px){#gvAiSuggestions{grid-template-columns:1fr}#gvAiWelcome{margin:16px auto}}
 
+
+/* Keep the AI launcher beside the home search instead of covering page content */
+#gvAiOpen{position:static!important;inset:auto!important;display:inline-flex!important;width:max-content!important;max-width:100%;margin:12px 0 0!important;vertical-align:middle}
+@media(max-width:650px){#gvAiOpen{position:static!important;bottom:auto!important;right:auto!important;margin:12px 0 0!important;padding:11px 16px!important;font-size:13px!important}}
+
 /* ===== Premium full-screen AI experience ===== */
 #gvAiPanel{
  position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;
@@ -1835,6 +1840,8 @@ function mountGolpoVerseAI() {
   const input = document.getElementById("gvAiInput");
   const send = document.getElementById("gvAiSend");
   const launcher = document.getElementById("gvAiOpen");
+  const homeSearch = document.querySelector("#homePage .searchbar");
+  if (homeSearch && launcher) homeSearch.insertAdjacentElement("afterend", launcher);
 
   function renderAiText(target, value) {
     target.replaceChildren();
