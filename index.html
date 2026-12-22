@@ -879,76 +879,85 @@ function dedupePublicNovels(rows){
   return [...chosen.values()];
 }
 function cleanStoryTitle(novel){
-  let title = displayNovelTitle(novel).replace(/^📖\s*/u,"").trim();
-  // Imported sites sometimes append view counters and writer names to the title field.
-  title = title.replace(/[\s·|–—-]*[0-9০-৯]+(?:[.,][0-9০-৯]+)?\s*(?:হাজার|লাখ|k|m)\s*$/iu,"").trim();
-  const author = String(novel?.author_name || "").trim();
-  if(author && author !== "অজানা" && title.endsWith(author)) title = title.slice(0,-author.length).trim();
-  return title.replace(/^সম্পূর্ণ\s*/u,"").replace(/\s{2,}/g," ").trim();
+  let title=String(novel?.title||"").replace(/^📖\s*/u,"").replace(/^সম্পূর্ণ\s*/u,"").trim();
+  title=title.replace(/[\s·|–—-]*[0-9০-৯]+(?:[.,][0-9০-৯]+)?\s*(?:হাজার|লাখ|k|m)\s*$/iu,"").trim();
+  title=title.replace(/\s*[|–—-]\s*(?:Golponir|Kathgolap|কাঠগোলাপ|বাংলা লাইব্রেরি|Bangla Library).*$/iu,"").trim();
+  const author=String(novel?.author_name||"").trim();
+  if(author && author!=="অজানা" && author.length<60 && title.endsWith(author)) title=title.slice(0,-author.length).trim();
+  return title.replace(/\s{2,}/g," ").trim();
+}
+function normalizeEpisodeTitle(value){
+  return String(value||"").toLocaleLowerCase("bn")
+    .replace(/[ূ]/gu,"ু").replace(/[ী]/gu,"ি").replace(/য়/gu,"য়")
+    .replace(/সম্পূর্ণ/gu,"").replace(/[\s\p{P}\p{S}]+/gu," ").trim();
 }
 function episodeGroupInfo(novel){
-  const title = cleanStoryTitle(novel);
-  const patterns = [
-    /^(.*?)(?:\s*[-–—:]?\s*)(?:পর্ব|episode|ep\.?|part)\s*(?:নং\s*)?[০-৯0-9]+(?:\s*[/-]\s*[০-৯0-9]+)?/iu,
-    /^(.*?)(?:\s*[-–—:]?\s*)(?:সিজন|season)\s*[- ]?\s*[০-৯0-9]+/iu,
-    /^(.*?)(?:\s*[-–—:]?\s*)(?:প্রথম|দ্বিতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|অষ্টম|নবম|দশম|শেষ|[০-৯0-9]+তম)\s*খণ্ড/iu
+  const title=cleanStoryTitle(novel);
+  const patterns=[
+    /^(.*?)[\s\-–—:：]*(?:পর্ব|অধ্যায়|অধ্যায়|episode|ep\.?|part)\s*(?:নং\s*)?[০-৯0-9]+(?:\s*[/-]\s*[০-৯0-9]+)?(?:\s*.*)?$/iu,
+    /^(.*?)[\s\-–—:：]*(?:সিজন|season)\s*[- ]?\s*[০-৯0-9]+(?:\s*.*)?$/iu,
+    /^(.*?)[\s\-–—:：]*(?:প্রথম|দ্বিতীয়|দ্বিতীয়|তৃতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|অষ্টম|নবম|দশম|শেষ|[০-৯0-9]+(?:ম|য়|য়|তম|র্থ)?|[০-৯0-9]+(?:st|nd|rd|th))\s*(?:খণ্ড|খন্ড|পরিচ্ছেদ|ভাগ|সিজন|season)\s*$/iu,
+    /^(.*?)[\s\-–—:：]*[\[(【（]\s*[০-৯0-9]+\s*[\])】）]\s*$/u
   ];
   for(const pattern of patterns){
-    const match = title.match(pattern);
-    const base = (match?.[1] || "").replace(/[\s|–—-]+$/u,"").trim();
-    if(base.length >= 3){
-      const author=String(novel.author_name||"").trim().toLocaleLowerCase("bn");
-      const authorKey=author && author!=="অজানা" ? "|"+author.replace(/\s+/g," ") : "";
-      return {key:base.toLocaleLowerCase("bn").replace(/[\s\p{P}\p{S}]+/gu," ").trim()+authorKey,title:base,base};
+    const match=title.match(pattern);
+    const base=(match?.[1]||"").replace(/[\s|–—-]+$/u,"").trim();
+    if(base.length>=3){
+      const author=String(novel?.author_name||"").trim();
+      const authorKey=author && author!=="অজানা" && author.length<60 ? "|"+normalizeEpisodeTitle(author) : "";
+      return {key:normalizeEpisodeTitle(base)+authorKey,title:base,base};
     }
+  }
+  // Arabic/Roman-style season suffixes are common in imported catalogs.
+  const numeric=title.match(/^(.*?)[\s\-–—:：]+(?:v|vol\.?|volume)\s*[০-৯0-9]+$/iu);
+  if(numeric && numeric[1].trim().length>=3){
+    const base=numeric[1].trim(),author=String(novel?.author_name||"").trim();
+    return {key:normalizeEpisodeTitle(base)+(author&&author!=="অজানা"&&author.length<60?"|"+normalizeEpisodeTitle(author):""),title:base,base};
   }
   return null;
 }
 function episodeSortNumber(novel){
   const title=cleanStoryTitle(novel);
-  const m = title.match(/(?:পর্ব|episode|ep\.?|part|সিজন|season|প্রথম|দ্বিতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|অষ্টম|নবম|দশম)\s*[- ]?([০-৯0-9]+)/iu);
-  if(!m) {
-    const word = title.match(/(প্রথম|দ্বিতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|অষ্টম|নবম|দশম)\s*খণ্ড/iu)?.[1];
-    const order = ["প্রথম","দ্বিতীয়","তৃতীয়","চতুর্থ","পঞ্চম","ষষ্ঠ","সপ্তম","অষ্টম","নবম","দশম"].indexOf(word);
-    return order >= 0 ? order+1 : 999999;
-  }
-  return Number(m[1].replace(/[০-৯]/g,d=>String("০১২৩৪৫৬৭৮৯".indexOf(d))))||999999;
+  const m=title.match(/(?:পর্ব|অধ্যায়|অধ্যায়|episode|ep\.?|part|সিজন|season|খণ্ড|খন্ড|পরিচ্ছেদ|ভাগ|vol\.?|volume)\s*[- ]?([০-৯0-9]+)/iu);
+  if(m) return Number(m[1].replace(/[০-৯]/g,d=>String("০১২৩৪৫৬৭৮৯".indexOf(d))))||999999;
+  const words=["প্রথম","দ্বিতীয়","দ্বিতীয়","তৃতীয়","তৃতীয়","চতুর্থ","পঞ্চম","ষষ্ঠ","সপ্তম","অষ্টম","নবম","দশম"];
+  const found=words.findIndex(word=>new RegExp(word+"\\s*(?:খণ্ড|খন্ড|পরিচ্ছেদ|ভাগ)","u").test(title));
+  if(found>=0) return found+1;
+  return 999999;
 }
 function publicStoryCards(rows){
-  const groups = new Map();
-  const normalized = (value) => String(value||"").toLocaleLowerCase("bn").replace(/[\s\p{P}\p{S}]+/gu," ").trim();
-  (rows || []).forEach(novel=>{
-    const info = episodeGroupInfo(novel);
+  const sourceRows=rows||[],groups=new Map(),normalized=normalizeEpisodeTitle;
+  sourceRows.forEach(novel=>{
+    const info=episodeGroupInfo(novel);
     if(!info) return;
-    if(!groups.has(info.key)) groups.set(info.key,{title:info.title,base:info.base,items:[]});
-    groups.get(info.key).items.push(novel);
+    const host=(()=>{try{return new URL(novel.source_url||"").hostname.replace(/^www\./,"").toLowerCase()}catch{return ""}})();
+    const key=info.key+"|"+host;
+    if(!groups.has(key)) groups.set(key,{title:info.title,base:info.base,host,items:[]});
+    groups.get(key).items.push(novel);
   });
-  const groupedIds = new Set(), cards = [];
+  const groupedIds=new Set(),cards=[];
   groups.forEach(group=>{
-    // Include an unnumbered first volume only when its cleaned title begins with the exact series name
-    // and comes from the same source host. This avoids grouping unrelated stories by vague title similarity.
-    if(group.items.length === 1){
-      const seed=group.items[0];
-      let host="";
-      try{host=new URL(seed.source_url||"").hostname.replace(/^www\./,"");}catch{}
-      const base=normalized(group.base);
-      const first=(rows||[]).find(candidate=>{
-        if(String(candidate.id)===String(seed.id) || episodeGroupInfo(candidate)) return false;
-        let candidateHost="";
-        try{candidateHost=new URL(candidate.source_url||"").hostname.replace(/^www\./,"");}catch{}
-        const candidateTitle=normalized(cleanStoryTitle(candidate));
-        return host && candidateHost===host && candidateTitle.startsWith(base) && candidateTitle.length<=base.length+45;
+    if(group.items.length===1){
+      const seed=group.items[0],base=normalized(group.base);
+      const first=sourceRows.find(candidate=>{
+        if(String(candidate.id)===String(seed.id)||episodeGroupInfo(candidate)) return false;
+        let host="";try{host=new URL(candidate.source_url||"").hostname.replace(/^www\./,"").toLowerCase()}catch{}
+        return group.host && host===group.host && normalized(cleanStoryTitle(candidate))===base;
       });
       if(first) group.items.push(first);
     }
-    if(group.items.length < 2) return;
-    group.items.sort((a,b)=>episodeSortNumber(a)-episodeSortNumber(b));
-    group.items.forEach(n=>groupedIds.add(String(n.id)));
-    cards.push({_episodeGroup:true,id:"episode-group-"+group.items.map(n=>n.id).join(","),title:group.title,author_name:group.items.find(n=>n.author_name && n.author_name!=="অজানা")?.author_name || group.items[0].author_name,cover_url:group.items.find(n=>n.cover_url)?.cover_url,views:group.items.reduce((sum,n)=>sum+(Number(n.views)||0),0),items:group.items});
+    if(group.items.length<2) return;
+    group.items.sort((a,b)=>episodeSortNumber(a)-episodeSortNumber(b) || new Date(a.created_at||0)-new Date(b.created_at||0));
+    group.items.forEach(item=>groupedIds.add(String(item.id)));
+    const coverCounts=new Map();
+    sourceRows.forEach(item=>{if(item.cover_url)coverCounts.set(item.cover_url,(coverCounts.get(item.cover_url)||0)+1)});
+    const chosenCover=group.items.map(item=>item.cover_url).find(url=>url&&(coverCounts.get(url)||0)<=4)||null;
+    cards.push({_episodeGroup:true,id:"episode-group-"+group.items.map(item=>item.id).join(","),title:group.title,author_name:group.items.find(item=>item.author_name&&item.author_name!=="অজানা"&&String(item.author_name).length<60)?.author_name||"লেখক অজানা",cover_url:chosenCover,views:group.items.reduce((sum,item)=>sum+(Number(item.views)||0),0),items:group.items});
   });
-  (rows || []).forEach(n=>{if(!groupedIds.has(String(n.id))) cards.push(n);});
+  sourceRows.forEach(novel=>{if(!groupedIds.has(String(novel.id))) cards.push(novel)});
   return cards;
 }
+
 function openEpisodeGroup(groupId){
   const ids=String(groupId||"").replace(/^episode-group-/,"").split(",");
   const items=ids.map(id=>allNovels.find(n=>String(n.id)===id)).filter(Boolean);
