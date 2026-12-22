@@ -39,8 +39,8 @@ jobs:
         with:
           name: golpaverse-android-unsigned
           path: |
-            android-twa/app-release-unsigned.apk
-            android-twa/app-release-bundle.aab
-            android-twa/app-release.apk
+            app-release-unsigned.apk
+            app-release-bundle.aab
+            app-release.apk
           if-no-files-found: warn
           retention-days: 7
