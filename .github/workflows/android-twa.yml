@@ -1,0 +1,46 @@
+name: Build GolpoVerse Android (unsigned)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Bubblewrap
+        run: npm install --global @bubblewrap/cli
+
+      - name: Generate Android project
+        run: bubblewrap update --skipVersionUpgrade --manifest=android-twa
+
+      - name: Build unsigned APK and AAB
+        run: bubblewrap build --skipSigning --skipPwaValidation --manifest=android-twa
+
+      - name: Upload Android build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: golpaverse-android-unsigned
+          path: |
+            android-twa/app-release-unsigned.apk
+            android-twa/app-release-bundle.aab
+            android-twa/app-release.apk
+          if-no-files-found: warn
+          retention-days: 7
