@@ -1695,32 +1695,39 @@ function mountGolpoVerseAI() {
   const box = document.createElement("div");
   box.innerHTML = `
     <style>
-    #gvAiOpen{display:flex!important;align-items:center;gap:9px;background:linear-gradient(135deg,#18213b,#34436a 58%,#b88a42)!important;color:#fff;border:1px solid #e6c77a!important;border-radius:999px!important;padding:13px 19px!important;font-size:14px;letter-spacing:.2px;box-shadow:0 9px 28px #10162945, inset 0 1px #ffffff35!important;transition:transform .2s,box-shadow .2s;}
-    #gvAiOpen:active{transform:scale(.97)}
-    #gvAiPanel{display:none;flex-direction:column;box-sizing:border-box;height:min(600px,calc(100dvh - 120px));max-height:calc(100dvh - 120px);border:1px solid #d9cba9!important;border-radius:22px!important;padding:12px!important;background:#fffdf8!important;box-shadow:0 22px 70px #10162955!important;overflow:hidden;}
-    #gvAiPanel>div:first-child{background:linear-gradient(125deg,#101629,#27365a);color:#fff;padding:14px;border-radius:15px;font-size:16px;box-shadow:inset 0 1px #ffffff20;}
-    #gvAiPanel>div:first-child b{display:flex;align-items:center;gap:9px;letter-spacing:.2px}
-    #gvAiPanel>div:first-child button{border:1px solid #ffffff30;background:#ffffff16;color:#fff;border-radius:10px;padding:6px 10px;font-size:18px;cursor:pointer;}
-    #gvAiCredits{color:#80602d;font-size:12px;font-weight:700;padding:8px 11px;margin:8px 0!important;border:1px solid #eadfc8;border-radius:999px;background:#f8f1e4;align-self:flex-start;}
-    #gvAiMessages{flex:1;min-height:90px;height:auto!important;overflow:auto;overflow-wrap:anywhere;line-height:1.7;background:radial-gradient(circle at top right,#f7ead5,#f8f5ef 52%);border:1px solid #e8dfd0!important;border-radius:16px;padding:13px!important;scroll-behavior:smooth;}
-    #gvAiMessages p{display:block;width:fit-content;max-width:94%;margin:0 0 12px;padding:11px 13px;border-radius:15px 15px 15px 4px;background:#fff;color:#26304a;box-shadow:0 4px 14px #1016290d;border:1px solid #eee7dc;}
-    #gvAiMessages p.gv-ai-user{margin-left:auto;border-radius:15px 15px 4px 15px;background:linear-gradient(135deg,#253353,#34466c);color:#fff;border-color:#34466c;}
-    #gvAiMessages p.gv-ai-user b{color:#f0d18a}
-    #gvAiMessages p.gv-ai-assistant b{color:#8f3045}
-    #gvAiMessages p:last-child{margin-bottom:0}
-    #gvAiInput{flex:none;min-height:52px;max-height:110px;resize:vertical;box-sizing:border-box;border:1px solid #ded3c1!important;border-radius:14px;padding:12px 13px!important;background:#fff;color:#182033;outline:none;font-size:15px;}
-    #gvAiInput:focus{border-color:#c49a50!important;box-shadow:0 0 0 3px #d9b56d30}
-    #gvAiSend{flex:none;margin-top:8px;border-radius:14px!important;padding:13px!important;background:linear-gradient(110deg,#8f3045,#a8445a)!important;font-weight:700;letter-spacing:.3px;box-shadow:0 5px 14px #8f30452b;}
-    #gvAiSend:disabled{opacity:.65}
-    @media(max-width:650px){#gvAiOpen{bottom:88px!important;right:12px!important;}#gvAiPanel{bottom:148px!important;right:10px!important;width:calc(100vw - 20px)!important;height:min(610px,calc(100dvh - 165px));max-height:calc(100dvh - 165px);}}
+#gvAiOpen{display:flex!important;align-items:center;gap:9px;background:linear-gradient(135deg,#18213b,#34436a 58%,#b88a42)!important;color:#fff;border:1px solid #e6c77a!important;border-radius:999px!important;padding:13px 19px!important;font-size:14px;font-weight:700;box-shadow:0 9px 28px #10162945!important}
+#gvAiPanel{display:none;flex-direction:column;box-sizing:border-box;height:min(650px,calc(100dvh - 105px));max-height:calc(100dvh - 105px);border:1px solid #e6e8ef!important;border-radius:24px!important;padding:12px!important;background:#fff!important;box-shadow:0 24px 80px #10162955!important;overflow:hidden}
+#gvAiPanel>div:first-child{background:#101629;color:#fff;padding:13px 15px;border-radius:17px;font-size:16px;box-shadow:inset 0 1px #ffffff20}
+#gvAiPanel>div:first-child b{display:flex;align-items:center;gap:10px}
+#gvAiPanel>div:first-child button{border:1px solid #ffffff25;background:#ffffff12;color:#fff;border-radius:12px;width:38px;height:38px;font-size:20px}
+#gvAiCredits{align-self:center;color:#6b7280;font-size:11px;font-weight:600;padding:5px 11px;margin:8px 0!important;border:1px solid #e9eaf0;border-radius:999px;background:#f7f8fb}
+#gvAiMessages{flex:1;min-height:120px;overflow:auto;overflow-wrap:anywhere;line-height:1.75;background:#f7f8fb;border:1px solid #edf0f5!important;border-radius:18px;padding:14px!important;scroll-behavior:smooth}
+#gvAiWelcome{text-align:center;max-width:320px;margin:35px auto 20px;color:#667085}
+#gvAiWelcome .gv-ai-orb{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 14px;border-radius:20px;background:linear-gradient(135deg,#17213a,#455a85);color:#f0d18a;font-size:27px;box-shadow:0 9px 24px #17213a25}
+#gvAiWelcome strong{display:block;color:#17213a;font-size:19px;margin-bottom:6px}
+#gvAiWelcome span{font-size:13px}
+#gvAiSuggestions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 3px}
+#gvAiSuggestions button{background:#fff;border:1px solid #e5e8ef;border-radius:12px;padding:10px;text-align:left;color:#344054;font-size:12px;line-height:1.4}
+#gvAiMessages p{display:block;width:fit-content;max-width:94%;margin:0 0 12px;padding:11px 13px;border-radius:15px 15px 15px 4px;background:#fff;color:#26304a;box-shadow:0 3px 12px #1016290b;border:1px solid #edf0f5}
+#gvAiMessages p.gv-ai-user{margin-left:auto;border-radius:15px 15px 4px 15px;background:#263653;color:#fff;border-color:#263653}
+#gvAiMessages p.gv-ai-user b{color:#f0d18a}
+#gvAiMessages p.gv-ai-assistant b{color:#9a4055}
+#gvAiInputWrap{display:flex;align-items:flex-end;gap:8px;padding:8px;margin-top:9px;border:1px solid #e3e6ed;border-radius:18px;background:#fff;box-shadow:0 3px 14px #1016290a}
+#gvAiInput{flex:1;min-width:0;min-height:43px;max-height:110px;resize:none;box-sizing:border-box;border:0!important;border-radius:12px;padding:10px!important;background:transparent;color:#182033;outline:none;font-size:15px}
+#gvAiInput:focus{box-shadow:none!important}
+#gvAiSend{flex:none;width:43px;height:43px;border-radius:14px!important;padding:0!important;background:#263653!important;color:#fff;font-size:0;display:grid;place-items:center}
+#gvAiSend:after{content:"➤";font-size:20px;transform:translateX(1px)}
+#gvAiSend:disabled{opacity:.5}
+@media(max-width:650px){#gvAiOpen{bottom:88px!important;right:12px!important}#gvAiPanel{bottom:145px!important;right:8px!important;width:calc(100vw - 16px)!important;height:min(650px,calc(100dvh - 160px));max-height:calc(100dvh - 160px);border-radius:22px!important;padding:10px!important}}
     </style>
     <button id="gvAiOpen" type="button" style="display:block;position:fixed;bottom:20px;right:16px;z-index:9999;background:#6846d9;color:white;border:0;border-radius:30px;padding:13px 20px;font-weight:bold;"><span aria-hidden="true">✦</span><span>GolpoVerse AI</span></button>
     <div id="gvAiPanel" style="display:none;position:fixed;bottom:75px;right:12px;width:min(350px,calc(100vw - 24px));height:min(470px,calc(100dvh - 120px));background:white;color:#222;z-index:9999;border:1px solid #ddd;border-radius:14px;padding:12px;box-shadow:0 4px 20px #0003;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex:none"><b><span style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#d8b66c,#8f3045);color:#fff;">✦</span><span>GolpoVerse AI<small style="display:block;font-size:10px;font-weight:400;opacity:.75;letter-spacing:1px;margin-top:2px;">YOUR BANGLA STORY COMPANION</small></span></b><button id="gvAiClose" type="button" aria-label="Close AI">✕</button></div>
       <p id="gvAiCredits" style="flex:none;margin:8px 0">Credit লোড হচ্ছে...</p>
-      <div id="gvAiMessages" role="log" aria-live="polite" style="overflow:auto;border:1px solid #eee;padding:8px;margin:8px 0;"></div>
-      <textarea id="gvAiInput" maxlength="4000" placeholder="আপনার প্রশ্ন লিখুন..." style="width:100%;height:58px;"></textarea>
-      <button id="gvAiSend" type="button" style="width:100%;padding:10px;background:#6846d9;color:white;border:0;border-radius:8px;">Send</button>
+      <div id="gvAiMessages" role="log" aria-live="polite" style="overflow:auto;border:1px solid #eee;padding:8px;margin:8px 0;">
+        <div id="gvAiWelcome"><div class="gv-ai-orb">✦</div><strong>কীভাবে সাহায্য করতে পারি?</strong><span>গল্প, লেখা, আইডিয়া কিংবা যেকোনো প্রশ্ন করুন।</span><div id="gvAiSuggestions"><button type="button" data-prompt="একটি সুন্দর বাংলা ছোটগল্প লিখে দাও।">✍️ একটি গল্প লিখে দাও</button><button type="button" data-prompt="আমার গল্পের জন্য ১০টি ইউনিক নাম দাও।">💡 গল্পের নাম সাজেস্ট করো</button><button type="button" data-prompt="আমার লেখার বানান ও ভাষা ঠিক করে দাও।">📝 লেখা ঠিক করে দাও</button><button type="button" data-prompt="একটি রহস্য গল্পের প্লট তৈরি করো।">🔎 গল্পের প্লট তৈরি করো</button></div></div>
+      </div>
+      <div id="gvAiInputWrap"><textarea id="gvAiInput" maxlength="4000" rows="1" placeholder="এখানে মেসেজ লিখুন..."></textarea><button id="gvAiSend" type="button" aria-label="Send message">Send</button></div>
     </div>
   `;
   document.body.appendChild(box);
@@ -1759,6 +1766,7 @@ function mountGolpoVerseAI() {
     renderAiText(content, value);
     if (color) content.style.color = color;
     row.appendChild(content);
+    const welcome = document.getElementById("gvAiWelcome"); if (welcome) welcome.remove();
     messages.appendChild(row);
     messages.scrollTop = messages.scrollHeight;
     return row;
@@ -1860,6 +1868,8 @@ function mountGolpoVerseAI() {
   }
 
   send.addEventListener("click", sendMessage);
+  const suggestions = document.getElementById("gvAiSuggestions");
+  if (suggestions) suggestions.addEventListener("click", event => { const button = event.target.closest("[data-prompt]"); if (!button) return; input.value = button.dataset.prompt; input.focus(); sendMessage(); });
   input.addEventListener("keydown", event => {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
