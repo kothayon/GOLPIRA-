@@ -608,11 +608,13 @@ function escapeHTML(value){
 }
 function escapeAttr(value){ return escapeHTML(value); }
 
-function safeImage(url, title){
-  if(url && /^https?:\/\//i.test(url)){
-    return '<img src="' + escapeAttr(url) + '" alt="' + escapeAttr(title) + '" loading="lazy" onerror="this.onerror=null;this.parentElement.innerHTML=\'<span>✧<br>G</span>\'">';
+function safeImage(url,title){
+  if(url&&/^https?:\/\//i.test(url)){
+    const sameCoverCount=(allNovels||[]).filter(item=>item.cover_url===url).length;
+    if(sameCoverCount>4) return '<span class="cover-placeholder">✧<br>G</span>';
+    return '<img src="'+escapeAttr(url)+'" alt="'+escapeAttr(title)+'" loading="lazy" onerror="this.onerror=null;this.parentElement.innerHTML=\'<span class=cover-placeholder>✧<br>G</span>\'">';
   }
-  return '<span>✧<br>G</span>';
+  return '<span class="cover-placeholder">✧<br>G</span>';
 }
   async function sendContactMessage(){
   if(!currentUser){ alert("মেসেজ পাঠাতে আগে Login করুন।"); return; }
@@ -857,14 +859,17 @@ async function restoreSession(){
 }
 
 function displayNovelTitle(novel){
-  let title = String(novel?.title || "শিরোনাম নেই").trim();
-  const author = String(novel?.author_name || "").trim();
-  title = title.replace(/^সম্পূর্ণ\s*/u, "").trim();
-  title = title.replace(/\s*[|–—-]\s*(?:Golponir|Kathgolap|বাংলা লাইব্রেরি|Bangla Library).*$/i, "").trim();
-  title = title.replace(/[\s·|–—-]*[0-9০-৯]+(?:[.,][0-9০-৯]+)?\s*(?:হাজার|লাখ|k|m)\s*$/iu, "").trim();
-  if(author && author !== "অজানা" && title.endsWith(author)) title = title.slice(0,-author.length).trim().replace(/[|–—-]\s*$/u,"").trim();
-  title = title.replace(/\s{2,}/g," ").trim();
-  return title.length > 82 ? title.slice(0,79).trimEnd()+"…" : (title || "শিরোনাম নেই");
+  let title=String(novel?.title||"শিরোনাম নেই").trim();
+  const author=String(novel?.author_name||"").trim();
+  title=title.replace(/^সম্পূর্ণ\s*/u,"").replace(/\s*[|–—-]\s*(?:Golponir|Kathgolap|বাংলা লাইব্রেরি|Bangla Library).*$/iu,"")
+    .replace(/[\s·|–—-]*[0-9০-৯]+(?:[.,][0-9০-৯]+)?\s*(?:হাজার|লাখ|k|m)\s*$/iu,"").trim();
+  if(author&&author!=="অজানা"&&author.length<60&&title.endsWith(author)) title=title.slice(0,-author.length).trim();
+  // Legacy Kathgolap imports concatenated a Latin author name directly onto a Bengali title.
+  if(/[\u0980-\u09ff]/u.test(title)){
+    title=title.replace(/([\u0980-\u09ff])([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,3})$/u,"$1").trim();
+  }
+  title=title.replace(/\s{2,}/g," ").trim();
+  return title.length>82?title.slice(0,79).trimEnd()+"…":(title||"শিরোনাম নেই");
 }
 
 function dedupePublicNovels(rows){
@@ -985,8 +990,12 @@ function coverMarkup(novel, cls="book-cover"){
 }
 
 function displayNovelAuthor(novel){
-  const author = String(novel?.author_name || "").trim();
-  if(!author || author === "অজানা" || author.length > 42 || /হাজার|লাখ|views|সম্পূর্ণ|উপন্যাস/iu.test(author)) return "লেখক অজানা";
+  const author=String(novel?.author_name||"").trim();
+  if(!author||author==="অজানা"||author.length>42||/হাজার|লাখ|views|সম্পূর্ণ|উপন্যাস/iu.test(author)){
+    const raw=String(novel?.title||"").replace(/[\s·|–—-]*[0-9০-৯]+(?:[.,][0-9০-৯]+)?\s*(?:হাজার|লাখ|k|m)\s*$/iu,"").trim();
+    const match=raw.match(/[\u0980-\u09ff]([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,3})$/u);
+    return match?.[1]||"লেখক অজানা";
+  }
   return author;
 }
 
