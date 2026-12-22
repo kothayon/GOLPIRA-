@@ -1821,6 +1821,20 @@ function mountGolpoVerseAI() {
 }
 @media(max-width:370px){#gvAiSuggestions{grid-template-columns:1fr!important}}
 
+
+/* Place the AI shortcut in the header, directly beside Search */
+#gvAiOpen{
+ position:relative!important;inset:auto!important;bottom:auto!important;right:auto!important;
+ display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;
+ width:auto!important;max-width:100%;margin:0!important;padding:9px 14px!important;
+ white-space:nowrap;vertical-align:middle
+}
+.topbar .top-actions{align-items:center}
+@media(max-width:650px){
+ .topbar .top-actions{width:100%;margin:0;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;overflow:visible;padding:1px 0 5px}
+ .topbar .top-actions>.navbtn{flex:0 0 auto}
+ #gvAiOpen{font-size:12px!important;padding:8px 12px!important;min-height:36px}
+}
     </style>
     <button id="gvAiOpen" type="button" style="display:block;position:fixed;bottom:20px;right:16px;z-index:9999;background:#6846d9;color:white;border:0;border-radius:30px;padding:13px 20px;font-weight:bold;"><span aria-hidden="true">✦</span><span>GolpoVerse AI</span></button>
     <div id="gvAiPanel" style="display:none;position:fixed;bottom:75px;right:12px;width:min(350px,calc(100vw - 24px));height:min(470px,calc(100dvh - 120px));background:white;color:#222;z-index:9999;border:1px solid #ddd;border-radius:14px;padding:12px;box-shadow:0 4px 20px #0003;">
@@ -1840,8 +1854,8 @@ function mountGolpoVerseAI() {
   const input = document.getElementById("gvAiInput");
   const send = document.getElementById("gvAiSend");
   const launcher = document.getElementById("gvAiOpen");
-  const homeSearch = document.querySelector("#homePage .searchbar");
-  if (homeSearch && launcher) homeSearch.insertAdjacentElement("afterend", launcher);
+  const headerActions = document.querySelector(".topbar .top-actions");
+  if (headerActions && launcher) headerActions.appendChild(launcher);
 
   function renderAiText(target, value) {
     target.replaceChildren();
