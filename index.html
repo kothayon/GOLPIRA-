@@ -1934,7 +1934,11 @@ function mountGolpoVerseAI() {
     launcher.style.display = "block";
   };
 
-  let lastAiGeneratedStory = "";
+  const AI_STORY_STORAGE_KEY = "golpovers_last_ai_story_v1";
+  let lastAiGeneratedStory = (() => {
+    try { return localStorage.getItem(AI_STORY_STORAGE_KEY) || ""; }
+    catch (_) { return ""; }
+  })();
 
   function isPublishCommand(value) {
     return /(?:publish|প্রকাশ|পাবলিশ|প্রকাশিত|পোস্ট)\s*(?:করো|কর|দাও|করে দাও|করতে চাই)?/i.test(value.trim());
@@ -1976,7 +1980,9 @@ function mountGolpoVerseAI() {
       throw new Error("গল্পের খসড়া তৈরি হয়েছে, কিন্তু অধ্যায় প্রকাশ হয়নি: " + chapterError.message);
     }
     lastAiGeneratedStory = "";
+    try { localStorage.removeItem(AI_STORY_STORAGE_KEY); } catch (_) {}
     await loadPublicNovels();
+    if (typeof loadMyNovels === "function") await loadMyNovels();
     return title;
   }
 
@@ -2041,8 +2047,10 @@ function mountGolpoVerseAI() {
       if (!data?.success || !data?.answer) throw new Error(data?.error || "AI থেকে উত্তর পাওয়া যায়নি।");
 
       renderAiText(pending.lastChild, data.answer);
+      // Persist substantial AI writing so Publish works after closing or refreshing the chat.
       if (data.answer.trim().length >= 250 && /[।.!?]/.test(data.answer)) {
         lastAiGeneratedStory = data.answer.trim();
+        try { localStorage.setItem(AI_STORY_STORAGE_KEY, lastAiGeneratedStory); } catch (_) {}
       }
       await refreshCredits();
     } catch (error) {
