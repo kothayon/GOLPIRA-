@@ -1706,13 +1706,30 @@ function mountGolpoVerseAI() {
   const send = document.getElementById("gvAiSend");
   const launcher = document.getElementById("gvAiOpen");
 
+  function renderAiText(target, value) {
+    target.replaceChildren();
+    target.style.whiteSpace = "pre-wrap";
+    const text = String(value || "");
+    const tokenPattern = /(\*\*[^*]+\*\*|\*[^*\n]+\*|\`[^\`]+\`)/g;
+    let cursor = 0;
+    for (const match of text.matchAll(tokenPattern)) {
+      if (match.index > cursor) target.appendChild(document.createTextNode(text.slice(cursor, match.index)));
+      const token = match[0];
+      const node = document.createElement(token.startsWith("**") ? "strong" : token.startsWith("`") ? "code" : "em");
+      node.textContent = token.startsWith("**") ? token.slice(2, -2) : token.slice(1, -1);
+      target.appendChild(node);
+      cursor = match.index + token.length;
+    }
+    if (cursor < text.length) target.appendChild(document.createTextNode(text.slice(cursor)));
+  }
+
   function addMessage(label, value, color) {
     const row = document.createElement("p");
     const strong = document.createElement("b");
     strong.textContent = label + ": ";
     row.appendChild(strong);
     const content = document.createElement("span");
-    content.textContent = value;
+    renderAiText(content, value);
     if (color) content.style.color = color;
     row.appendChild(content);
     messages.appendChild(row);
@@ -1801,7 +1818,7 @@ function mountGolpoVerseAI() {
       }
       if (!data?.success || !data?.answer) throw new Error(data?.error || "AI থেকে উত্তর পাওয়া যায়নি।");
 
-      pending.lastChild.textContent = data.answer;
+      renderAiText(pending.lastChild, data.answer);
       input.value = "";
       await refreshCredits();
     } catch (error) {
