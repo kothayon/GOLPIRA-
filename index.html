@@ -1252,6 +1252,47 @@ async function openNovel(id){
   }
 }
 
+
+const GV_LIBRARY_KEY="gv_personal_library_v1",GV_OFFLINE_KEY="gv_offline_stories_v1",GV_PROGRESS_KEY="gv_reading_progress_v1";
+function gvStoreRead(key){try{return JSON.parse(localStorage.getItem(key)||"{}")||{};}catch(_){return {};}}
+function gvStoreWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(e){console.warn("Local storage unavailable",e);return false;}}
+function toggleLibraryStory(novel){
+ const lib=gvStoreRead(GV_LIBRARY_KEY),id=String(novel.id);
+ if(lib[id])delete lib[id];else lib[id]={id:novel.id,title:novel.title,author_name:novel.author_name||"",cover_url:novel.cover_url||""};
+ gvStoreWrite(GV_LIBRARY_KEY,lib);
+ const b=byId("gvLibraryToggle");if(b)b.textContent=lib[id]?"♥ সংরক্ষিত":"♡ লাইব্রেরিতে রাখুন";
+}
+function saveStoryOffline(novel,chapters){
+ const cache=gvStoreRead(GV_OFFLINE_KEY),id=String(novel.id);
+ cache[id]={novel:{id:novel.id,title:novel.title,author_name:novel.author_name||"",cover_url:novel.cover_url||"",description:novel.description||""},chapters:(chapters||[]).map(c=>({id:c.id,chapter_number:c.chapter_number,title:c.title,content:chapterText(c.content),status:c.status}))};
+ if(!gvStoreWrite(GV_OFFLINE_KEY,cache)){alert("ফোনের জায়গা খালি করে আবার চেষ্টা করুন।");return;}
+ alert("এই গল্পটি অফলাইনে পড়ার জন্য সংরক্ষণ হয়েছে।");
+}
+async function shareStory(novel){
+ const url=location.origin+location.pathname+"?story="+encodeURIComponent(novel.id);
+ try{if(navigator.share)await navigator.share({title:novel.title,text:"GolpoVerse-এ পড়ুন: "+novel.title,url});else{await navigator.clipboard.writeText(url);alert("লিংক কপি হয়েছে।");}}catch(e){if(e.name!=="AbortError")alert("শেয়ার করা যায়নি।");}
+}
+function renderMyLibrary(){
+ const target=byId("myLibraryList");if(!target)return;
+ const lib=gvStoreRead(GV_LIBRARY_KEY),off=gvStoreRead(GV_OFFLINE_KEY),progress=gvStoreRead(GV_PROGRESS_KEY);
+ const ids=[...new Set([...Object.keys(lib),...Object.keys(off)])];
+ if(!ids.length){target.innerHTML='<div class="empty">এখনও কোনো গল্প সংরক্ষণ করা হয়নি। গল্প খুলে লাইব্রেরিতে রাখুন।</div>';return;}
+ target.innerHTML=ids.map(id=>{
+  const n=lib[id]||off[id].novel||{},p=progress[id];
+  const cover=n.cover_url?'<img src="'+escapeAttr(n.cover_url)+'" alt="">':'<div class="book-cover" style="width:58px;height:78px">গ</div>';
+  return '<article class="library-item">'+cover+'<div style="flex:1;min-width:0"><strong>'+escapeHTML(n.title||"গল্প")+'</strong><div class="book-meta">'+escapeHTML(n.author_name||"")+(off[id]?" · অফলাইন কপি":"")+'</div>'+(p?'<div class="book-meta">শেষ পড়া: পর্ব '+escapeHTML(p.chapter_number)+'</div>':"")+'<div class="row-actions">'+(off[id]?'<button class="small-btn" onclick="openOfflineStory(\''+id+'\')">অফলাইনে পড়ুন</button>':"")+'<button class="small-btn" onclick="removeLibraryStory(\''+id+'\')">সরান</button></div></div></article>';
+ }).join("");
+}
+function removeLibraryStory(id){const l=gvStoreRead(GV_LIBRARY_KEY),o=gvStoreRead(GV_OFFLINE_KEY);delete l[id];delete o[id];gvStoreWrite(GV_LIBRARY_KEY,l);gvStoreWrite(GV_OFFLINE_KEY,o);renderMyLibrary();}
+function openOfflineStory(id){
+ const item=gvStoreRead(GV_OFFLINE_KEY)[String(id)];if(!item){alert("অফলাইন কপি নেই।");return;}
+ currentNovel=item.novel;showPage("reader");const target=byId("readerContent");
+ target.innerHTML='<h2>'+escapeHTML(item.novel.title)+'</h2><p>অফলাইন কপি</p><div id="offlineChapters"></div>';
+ item.chapters.forEach((ch,i)=>{const b=document.createElement("button");b.className="btn light";b.style.display="block";b.style.margin="8px 0";b.textContent="পর্ব "+ch.chapter_number+" — "+ch.title;b.onclick=()=>readChapter(ch,item.chapters,i);byId("offlineChapters").appendChild(b);});
+}
+function changeReaderFont(delta){const body=document.querySelector("#chapterReader .reader");if(!body)return;const size=Math.max(14,Math.min(28,Number(body.dataset.size||18)+delta));body.dataset.size=size;body.style.fontSize=size+"px";}
+function setReaderMode(mode){const body=document.querySelector("#chapterReader .reader");if(body)body.classList.toggle("reader-dark",mode==="dark");}
+
 function chapterText(value){
   if(value == null) return "এই অধ্যায়ে লেখা যোগ করা হয়নি।";
   if(typeof value === "string"){
