@@ -1126,38 +1126,48 @@ function featureCard(novel){
   return '<article class="feature">'+coverMarkup(novel,"cover")+'<div><h3>'+escapeHTML(displayNovelTitle(novel))+'</h3><p>'+escapeHTML(displayNovelAuthor(novel))+'</p><button class="btn" onclick="openNovel(\''+escapeAttr(novel.id)+'\')">পড়ুন</button></div></article>';
 }
 
+let gvPublicLoadSequence=0;
 async function loadPublicNovels(){
-  const targets = ["featuredBooks","latestBooks","popularBooks"];
-  const setAll = (html) => targets.forEach(id => { const el=byId(id); if(el) el.innerHTML=html; });
-  if(!supabaseClient){
-    setAll('<div class="empty">Supabase সংযোগ তৈরি হয়নি। পেজ রিফ্রেশ করুন।</div>');
-    return;
-  }
+  const targets=["featuredBooks","latestBooks","popularBooks"];
+  const setAll=html=>targets.forEach(id=>{const el=byId(id);if(el)el.innerHTML=html;});
+  if(!supabaseClient){setAll('<div class="empty">Supabase সংযোগ তৈরি হয়নি। পেজ রিফ্রেশ করুন।</div>');return;}
+  const loadId=++gvPublicLoadSequence;
   setAll('<div class="empty">উপন্যাস লোড হচ্ছে...</div>');
-  let timer;
+  const fields="id,title,slug,description,cover_url,genre,views,created_at,published_at,author_id,author_name,source_url,external_story_url,is_external";
+  const pageSize=150,totalLimit=1000;
+  let collected=[];
   try{
-    // Fetch only fields used by the public cards; keep a longer mobile-network timeout.
-    const request = supabaseClient.from("novels")
-      .select("id,title,slug,description,cover_url,genre,views,created_at,published_at,author_id,author_name,source_url,external_story_url,is_external")
-      .eq("status","published").eq("visibility","public")
-      .order("created_at",{ascending:false}).limit(1000);
-    const timeout = new Promise((_,reject)=>{
-      timer=setTimeout(()=>reject(new Error("Supabase সংযোগে দেরি হচ্ছে। ৩০ সেকেন্ডেও উত্তর আসেনি—ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।")),30000);
-    });
-    const result = await Promise.race([request,timeout]);
-    clearTimeout(timer);
-    if(result.error) throw result.error;
-    allNovels = dedupePublicNovels(Array.isArray(result.data) ? result.data : []);
-    renderBooks();
-    if(byId("booksPage") && !byId("booksPage").classList.contains("hidden")) renderAllBooks();
+    // Render the first small page immediately; do not hold the whole home screen
+    // hostage while downloading and grouping hundreds of large story records.
+    for(let from=0;from<totalLimit;from+=pageSize){
+      if(loadId!==gvPublicLoadSequence)return;
+      let timer;
+      const request=supabaseClient.from("novels").select(fields)
+        .eq("status","published").eq("visibility","public")
+        .order("created_at",{ascending:false}).range(from,from+pageSize-1);
+      const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("Supabase সংযোগে দেরি হচ্ছে। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।")),20000);});
+      let result;
+      try{result=await Promise.race([request,timeout]);}
+      finally{if(timer)clearTimeout(timer);}
+      if(result.error)throw result.error;
+      const page=Array.isArray(result.data)?result.data:[];
+      collected=collected.concat(page);
+      allNovels=dedupePublicNovels(collected);
+      renderBooks();
+      if(byId("booksPage")&&!byId("booksPage").classList.contains("hidden"))renderAllBooks();
+      if(page.length<pageSize)break;
+    }
     console.info("GolpoVerse public novels loaded:",allNovels.length);
   }catch(err){
-    if(timer) clearTimeout(timer);
     console.error("Public novels load failed:",err);
-    const msg = '<div class="empty">উপন্যাস লোড করা যায়নি: '+escapeHTML(err?.message || "অজানা ত্রুটি")+'<br><button class="small-btn" style="margin-top:8px" onclick="loadPublicNovels()">আবার চেষ্টা করুন</button></div>';
-    setAll(msg);
+    if(!allNovels.length){
+      setAll('<div class="empty">উপন্যাস লোড করা যায়নি: '+escapeHTML(err?.message||"অজানা ত্রুটি")+'<br><button class="small-btn" style="margin-top:8px" onclick="loadPublicNovels()">আবার চেষ্টা করুন</button></div>');
+    }else{
+      console.warn("Showing stories already loaded; remaining pages could not be fetched.");
+    }
   }
 }
+
 function filteredNovels(query=""){
   const q = query.trim().toLowerCase();
   const categoryMap = { "উপন্যাস": [], "প্রেম": ["প্রেম", "রোমান্টিক", "romantic", "love"], "বিরহ": ["বিরহ", "বেদনা", "sad", "tragedy"], "রহস্য": ["রহস্য", "থ্রিলার", "mystery", "thriller"], "সামাজিক": ["সামাজিক", "সমকালীন", "পারিবারিক", "জীবন"] };
