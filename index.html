@@ -1025,35 +1025,49 @@ function episodeSortNumber(novel){
 }
 function publicStoryCards(rows){
   const sourceRows=rows||[],groups=new Map(),normalized=normalizeEpisodeTitle;
+  const infoById=new Map(),hostById=new Map(),coverCounts=new Map();
+  const prefixIndex=new Map();
+  const getHost=(novel)=>{try{return new URL(novel.source_url||"").hostname.replace(/^www\\./,"").toLowerCase()}catch{return ""}};
+  // Precompute episode metadata and cover frequencies once. The previous implementation
+  // repeated full-array scans for every group, freezing slower Android devices.
   sourceRows.forEach(novel=>{
-    const info=episodeGroupInfo(novel);
-    if(!info) return;
-    const host=(()=>{try{return new URL(novel.source_url||"").hostname.replace(/^www\./,"").toLowerCase()}catch{return ""}})();
-    const key=info.key+"|"+host;
-    if(!groups.has(key)) groups.set(key,{title:info.title,base:info.base,host,items:[]});
-    groups.get(key).items.push(novel);
+    const id=String(novel.id),info=episodeGroupInfo(novel),host=getHost(novel);
+    infoById.set(id,info);hostById.set(id,host);
+    if(novel.cover_url)coverCounts.set(novel.cover_url,(coverCounts.get(novel.cover_url)||0)+1);
+    if(info){
+      const key=info.key+"|"+host;
+      if(!groups.has(key))groups.set(key,{title:info.title,base:info.base,host,items:[]});
+      groups.get(key).items.push(novel);
+    }else if(host){
+      const base=normalized(cleanStoryTitle(novel));
+      if(base){
+        if(!prefixIndex.has(host))prefixIndex.set(host,new Map());
+        const lengths=prefixIndex.get(host);
+        const max=Math.min(base.length,120);
+        for(let len=1;len<=max;len++){
+          const prefix=base.slice(0,len);
+          if(!lengths.has(len))lengths.set(len,new Map());
+          const bucket=lengths.get(len);
+          if(!bucket.has(prefix))bucket.set(prefix,[]);
+          bucket.get(prefix).push({novel,base});
+        }
+      }
+    }
   });
   const groupedIds=new Set(),cards=[];
   groups.forEach(group=>{
-    if(group.items.length===1){
-      const seed=group.items[0],base=normalized(group.base);
-      const first=sourceRows.find(candidate=>{
-        if(String(candidate.id)===String(seed.id)||episodeGroupInfo(candidate)) return false;
-        let host="";try{host=new URL(candidate.source_url||"").hostname.replace(/^www\./,"").toLowerCase()}catch{}
-        const candidateBase=normalized(cleanStoryTitle(candidate));
-        return group.host && host===group.host && candidateBase.startsWith(base) && candidateBase.length<=base.length+40;
-      });
-      if(first) group.items.push(first);
+    if(group.items.length===1 && group.host){
+      const base=normalized(group.base),candidateBucket=prefixIndex.get(group.host)?.get(base.length)?.get(base)||[];
+      const first=candidateBucket.find(candidate=>candidate.base.length<=base.length+40);
+      if(first)group.items.push(first.novel);
     }
-    if(group.items.length<2) return;
-    group.items.sort((a,b)=>episodeSortNumber(a)-episodeSortNumber(b) || new Date(a.created_at||0)-new Date(b.created_at||0));
+    if(group.items.length<2)return;
+    group.items.sort((a,b)=>episodeSortNumber(a)-episodeSortNumber(b)||new Date(a.created_at||0)-new Date(b.created_at||0));
     group.items.forEach(item=>groupedIds.add(String(item.id)));
-    const coverCounts=new Map();
-    sourceRows.forEach(item=>{if(item.cover_url)coverCounts.set(item.cover_url,(coverCounts.get(item.cover_url)||0)+1)});
     const chosenCover=group.items.map(item=>item.cover_url).find(url=>url&&(coverCounts.get(url)||0)<=4)||null;
     cards.push({_episodeGroup:true,id:"episode-group-"+group.items.map(item=>item.id).join(","),title:group.title,author_name:group.items.find(item=>item.author_name&&item.author_name!=="অজানা"&&String(item.author_name).length<60)?.author_name||"লেখক অজানা",cover_url:chosenCover,views:group.items.reduce((sum,item)=>sum+(Number(item.views)||0),0),items:group.items});
   });
-  sourceRows.forEach(novel=>{if(!groupedIds.has(String(novel.id))) cards.push(novel)});
+  sourceRows.forEach(novel=>{if(!groupedIds.has(String(novel.id)))cards.push(novel)});
   return cards;
 }
 
