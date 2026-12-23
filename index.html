@@ -2055,6 +2055,9 @@ function mountGolpoVerseAI() {
     </div>
   `;
   document.body.appendChild(box);
+  const headerLayoutStyle = document.createElement("style");
+  headerLayoutStyle.textContent = "/* Keep Search separate; show AI and Contact Admin together on mobile */\n@media(max-width:650px){\n .topbar .top-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important;overflow:visible!important}\n .topbar .top-actions>button:first-child{flex:1 0 100%!important;justify-content:center}\n .topbar .top-actions>#gvAiOpen,\n .topbar .top-actions>#topContactAdminBtn{flex:1 1 calc(50% - 8px)!important;justify-content:center!important;min-width:0!important}\n .topbar .top-actions>#gvAiOpen{margin:0!important}\n}";
+  document.head.appendChild(headerLayoutStyle);
 
   const panel = document.getElementById("gvAiPanel");
   const messages = document.getElementById("gvAiMessages");
@@ -2063,7 +2066,11 @@ function mountGolpoVerseAI() {
   const send = document.getElementById("gvAiSend");
   const launcher = document.getElementById("gvAiOpen");
   const headerActions = document.querySelector(".topbar .top-actions");
-  if (headerActions && launcher) headerActions.appendChild(launcher);
+  const contactShortcut = document.getElementById("topContactAdminBtn");
+  if (headerActions && launcher) {
+    if (contactShortcut) headerActions.insertBefore(launcher, contactShortcut);
+    else headerActions.appendChild(launcher);
+  }
 
   function renderAiText(target, value) {
     target.replaceChildren();
