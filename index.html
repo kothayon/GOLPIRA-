@@ -1221,6 +1221,7 @@ async function openNovel(id){
   readerContent.innerHTML = '<h2>' + escapeHTML(displayNovelTitle(novel)) + '</h2>' +
     '<p style="color:var(--red)">লেখক: ' + escapeHTML(novel.author_name || "GolpoVerse লেখক") + '</p>' +
     '<p style="margin:10px 0 18px">' + escapeHTML(novel.description || "") + '</p>' +
+    '<div class="reader-tools"><button id="gvLibraryToggle" onclick="toggleLibraryStory(currentNovel)">'+(gvStoreRead(GV_LIBRARY_KEY)[String(novel.id)]?'♥ সংরক্ষিত':'♡ লাইব্রেরিতে রাখুন')+'</button><button onclick="shareStory(currentNovel)">↗ শেয়ার</button></div>' +
     '<h3>অধ্যায়সমূহ</h3>' +
     '<div id="chaptersLoadingNotice" class="notice">অধ্যায় লোড হচ্ছে...</div>';
   const isOwner = currentUser && novel.author_id === currentUser.id;
@@ -1233,6 +1234,7 @@ async function openNovel(id){
     return;
   }
   const chapters = data || [];
+  const offlineSave=document.createElement("button");offlineSave.className="btn light";offlineSave.style.margin="10px 0";offlineSave.textContent="↓ অফলাইনে সংরক্ষণ";offlineSave.onclick=()=>saveStoryOffline(novel,chapters);readerContent.insertBefore(offlineSave,readerContent.querySelector("h3")?.nextSibling);
   if(!chapters.length){ readerContent.insertAdjacentHTML("beforeend", '<div class="empty">এই উপন্যাসের কোনো প্রকাশিত অধ্যায় নেই।</div>'); return; }
   const list = document.createElement("div");
   chapters.forEach((ch, idx) => {
@@ -1316,8 +1318,16 @@ function readChapter(ch, chapters=[], index=0){
   const h = document.createElement("h2");
   h.textContent = "পর্ব " + ch.chapter_number + " — " + ch.title;
   const body = document.createElement("div");
-  body.className = "reader"; body.textContent = chapterText(ch.content);
-  box.append(h, body);
+  body.className = "reader"; body.textContent = chapterText(ch.content);body.dataset.size="18";
+  const settings=document.createElement("div");settings.className="reader-settings";
+  const smaller=document.createElement("button");smaller.textContent="A−";smaller.onclick=()=>changeReaderFont(-2);
+  const larger=document.createElement("button");larger.textContent="A+";larger.onclick=()=>changeReaderFont(2);
+  const light=document.createElement("button");light.textContent="দিন";light.onclick=()=>setReaderMode("light");
+  const dark=document.createElement("button");dark.textContent="রাত";dark.onclick=()=>setReaderMode("dark");
+  settings.append("লেখার আকার",smaller,larger,light,dark);
+  box.append(h, settings, body);
+  const progress=gvStoreRead(GV_PROGRESS_KEY);const sid=String(currentNovel?.id||"");
+  if(sid){progress[sid]={chapter_number:ch.chapter_number,chapter_title:ch.title,updated_at:new Date().toISOString()};gvStoreWrite(GV_PROGRESS_KEY,progress);}
   if(chapters.length > 1){
     const nav = document.createElement("div");
     nav.className = "dashboard-actions";
