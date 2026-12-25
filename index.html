@@ -1143,7 +1143,7 @@ async function loadPublicNovels(){
       if(loadId!==gvPublicLoadSequence)return;
       let timer;
       const request=supabaseClient.from("novels").select(fields)
-        .eq("status","published").eq("visibility","public")
+        .eq("status","published").or("visibility.eq.public,visibility.is.null")
         .order("created_at",{ascending:false}).order("id",{ascending:true}).range(from,from+pageSize-1);
       const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("Supabase সংযোগে দেরি হচ্ছে। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।")),20000);});
       let result;
@@ -1307,7 +1307,7 @@ function renderMyLibrary(){
  target.innerHTML=ids.map(id=>{
   const n=lib[id]||off[id].novel||{},p=progress[id];
   const cover=n.cover_url?'<img src="'+escapeAttr(n.cover_url)+'" alt="">':'<div class="book-cover" style="width:58px;height:78px">গ</div>';
-  return '<article class="library-item">'+cover+'<div style="flex:1;min-width:0"><strong>'+escapeHTML(n.title||"গল্প")+'</strong><div class="book-meta">'+escapeHTML(n.author_name||"")+(off[id]?" · অফলাইন কপি":"")+'</div>'+(p?'<div class="book-meta">শেষ পড়া: পর্ব '+escapeHTML(p.chapter_number)+'</div>':"")+'<div class="row-actions"><button class="small-btn" onclick="openNovel(\\''+id+'\\')">অনলাইনে খুলুন</button>'+(off[id]?'<button class="small-btn" onclick="openOfflineStory(\\''+id+'\\')">অফলাইনে পড়ুন</button>':"")+'<button class="small-btn" onclick="removeLibraryStory(\\''+id+'\\')">সরান</button></div></div></article>';
+  return '<article class="library-item">'+cover+'<div style="flex:1;min-width:0"><strong>'+escapeHTML(n.title||"গল্প")+'</strong><div class="book-meta">'+escapeHTML(n.author_name||"")+(off[id]?" · অফলাইন কপি":"")+'</div>'+(p?'<div class="book-meta">শেষ পড়া: পর্ব '+escapeHTML(p.chapter_number)+'</div>':"")+'<div class="row-actions"><button class="small-btn" onclick="openNovel(\''+id+'\')">অনলাইনে খুলুন</button>'+(off[id]?'<button class="small-btn" onclick="openOfflineStory(\''+id+'\')">অফলাইনে পড়ুন</button>':"")+'<button class="small-btn" onclick="removeLibraryStory(\''+id+'\')">সরান</button></div></div></article>';
  }).join("");
 }
 function removeLibraryStory(id){const l=gvStoreRead(GV_LIBRARY_KEY),o=gvStoreRead(GV_OFFLINE_KEY);delete l[id];delete o[id];gvStoreWrite(GV_LIBRARY_KEY,l);gvStoreWrite(GV_OFFLINE_KEY,o);renderMyLibrary();}
